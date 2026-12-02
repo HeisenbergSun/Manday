@@ -155,7 +155,8 @@ async function bootstrap() {
   // 因此用排除清单防止吞掉 API：__api 标记、/health、/ai、/socket.io、/auth
   const publicDir = path.join(__dirname, '../public');
   if (fs.existsSync(publicDir)) {
-    app.use(express.static(publicDir));
+    // index:false 让 express.static 不自动 serve index.html，改由下方 SPA 兜底统一处理（加 no-cache）
+    app.use(express.static(publicDir, { index: false }));
     app.use((req: any, res: any, next: any) => {
       if (
         req.method === 'GET' &&
@@ -163,6 +164,11 @@ async function bootstrap() {
         !/^\/(health|ai|socket\.io)(\/|$)/.test(req.url) &&
         !req.url.startsWith('/auth')
       ) {
+        // SPA 入口禁用缓存：前端构建后 JS/CSS 文件名带 hash，若浏览器缓存旧 index.html
+        // 会引用已被替换删除的旧资源导致白屏，故强制每次拉最新入口
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
         return res.sendFile(path.join(publicDir, 'index.html'));
       }
       next();
