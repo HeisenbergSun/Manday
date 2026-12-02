@@ -35,7 +35,7 @@ function historyActionText(h: any): string {
   };
   const a = String(h.action ?? '');
   if (map[a]) return map[a];
-  if (a.includes('cell')) return `更新了 ${h.field ?? t('字段')}`;
+  if (a.includes('cell')) return `${t('更新了')} ${h.field ?? t('字段')}`;
   return a || t('有变更');
 }
 
@@ -97,7 +97,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
     try {
       await api.updateItem(itemId, { name });
       await refreshItem();
-    } catch (e) { setErr(`改名失败：${(e as Error).message}`); }
+    } catch (e) { setErr(`${t('改名失败：')}${(e as Error).message}`); }
   };
 
   /** 保存字段值（LWW），成功后刷新拿最新 version */
@@ -105,7 +105,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
     try {
       await api.updateCell(itemId, colId, value, item?.version ?? 1);
       await refreshItem();
-    } catch (e) { setErr(`保存失败：${(e as Error).message}`); }
+    } catch (e) { setErr(`${t('保存失败：')}${(e as Error).message}`); }
   };
 
   /** P3-3：光标前解析 @xxx（未闭合），拉全员名单供补全 */
@@ -156,7 +156,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
       await api.addSubitem(itemId, name);
       await load();
     } catch (e) {
-      setErr(`创建子任务失败：${(e as Error).message}`);
+      setErr(`${t('创建子任务失败：')}${(e as Error).message}`);
       setSubDraft(name);
     }
   }
@@ -168,7 +168,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
     try {
       await api.updateItem(s.id, { done: !s.done });
     } catch (e) {
-      setErr(`更新失败：${(e as Error).message}`);
+      setErr(`${t('更新失败：')}${(e as Error).message}`);
       await load();
     }
   }
@@ -280,7 +280,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
               </div>
             ))}
             {editableCols.length === 0 && (
-              <div style={{ color: '#a0a4b1', fontSize: 12 }}>这个 Board 还没有可编辑的列</div>
+              <div style={{ color: '#a0a4b1', fontSize: 12 }}>{t('这个 Board 还没有可编辑的列')}</div>
             )}
           </div>
         )}
@@ -325,7 +325,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
             {h.after_val != null && h.after_val !== '' && (
               <span style={{ marginLeft: 4 }}>{h.before_val != null && h.before_val !== '' ? t('改为') : t('设为')} <code style={{ background: '#eef1fe', borderRadius: 4, padding: '0 4px', color: '#4f6ef7' }}>{String(h.after_val)}</code></span>
             )}
-            {h.source === 'ai' && <span style={{ color: '#9d3dd7', marginLeft: 6, fontSize: 11 }}>AI 操作</span>}
+            {h.source === 'ai' && <span style={{ color: '#9d3dd7', marginLeft: 6, fontSize: 11 }}>{t('AI 操作')}</span>}
             {h.created_at && <div style={{ marginTop: 2 }}>{new Date(h.created_at).toLocaleString('zh-CN')}</div>}
           </div>
         ))}

@@ -23,8 +23,8 @@ const FILTER_OPS: Record<string, { value: FilterOperator; label: string }[]> = {
     { value: 'is_today', label: t('是今天') },
     { value: 'is_this_week', label: t('本周') },
     { value: 'is_this_month', label: t('本月') },
-    { value: 'is_last_7_days', label: '过去 7 天' },
-    { value: 'is_last_30_days', label: '过去 30 天' },
+    { value: 'is_last_7_days', label: t('过去 7 天') },
+    { value: 'is_last_30_days', label: t('过去 30 天') },
     { value: 'is_past', label: t('已过期') },
     { value: 'is_future', label: t('未到期') },
     { value: 'between', label: t('时间段内') },
@@ -108,7 +108,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
       setPickUser('');
       await load();
       flash(t('已添加成员'));
-    } catch (e) { flash(`添加失败：${(e as Error).message}`); }
+    } catch (e) { flash(`${t('添加失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   };
 
@@ -116,17 +116,17 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
     try {
       await api.addMember(boardId, m.id, role);
       await load();
-      flash(`已改为「${ROLE_LABEL[role] ?? role}」`);
-    } catch (e) { flash(`改角色失败：${(e as Error).message}`); }
+      flash(`${t('已改为')}「${ROLE_LABEL[role] ?? role}」`);
+    } catch (e) { flash(`${t('改角色失败：')}${(e as Error).message}`); }
   };
 
   const remove = async (m: any) => {
-    if (!confirm(`移除成员「${m.name}」？`)) return;
+    if (!confirm(`${t('移除成员')}「${m.name}」？`)) return;
     try {
       await api.removeMember(boardId, m.id);
       await load();
       flash(t('已移除成员'));
-    } catch (e) { flash(`移除成员失败：${(e as Error).message}`); }
+    } catch (e) { flash(`${t('移除成员失败：')}${(e as Error).message}`); }
   };
 
   const memberIds = new Set(members.map((m) => m.id));
@@ -315,8 +315,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       await loadViews();
       setActiveViewId(v.id);
       setNewViewName('');
-      flash(`已保存视图「${name}」`);
-    } catch (e) { flash(`保存视图失败：${(e as Error).message}`); }
+      flash(`${t('已保存视图')}「${name}」`);
+    } catch (e) { flash(`${t('保存视图失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   };
 
@@ -324,26 +324,26 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.lockView(boardId, v.id, locked);
       await loadViews();
-      flash(locked ? `视图「${v.name}」已锁定（仅负责人可改）` : `视图「${v.name}」已解锁`);
-    } catch (e) { flash(`操作失败：${(e as Error).message}`); }
+      flash(locked ? `${t('视图')}「${v.name}」${t('已锁定（仅负责人可改）')}` : `${t('视图')}「${v.name}」${t('已解锁')}`);
+    } catch (e) { flash(`${t('操作失败：')}${(e as Error).message}`); }
   };
 
   const removeView = async (v: any) => {
-    if (!confirm(`删除视图「${v.name}」？`)) return;
+    if (!confirm(`${t('删除视图')}「${v.name}」？`)) return;
     try {
       await api.deleteView(boardId, v.id);
       if (activeViewId === v.id) setActiveViewId(null);
       await loadViews();
-      flash(`已删除视图「${v.name}」`);
-    } catch (e) { flash(`删除失败：${(e as Error).message}`); }
+      flash(`${t('已删除视图')}「${v.name}」`);
+    } catch (e) { flash(`${t('删除失败：')}${(e as Error).message}`); }
   };
 
   /** 设为我的默认视图（P1-4）：仅影响自己 */
   const setDefaultView = async (v: any) => {
     try {
       await api.putPrefs(boardId, { viewId: v.id });
-      flash(`已设为我的默认视图：${v.name}`);
-    } catch (e) { flash(`设置失败：${(e as Error).message}`); }
+      flash(`${t('已设为我的默认视图：')}${v.name}`);
+    } catch (e) { flash(`${t('设置失败：')}${(e as Error).message}`); }
   };
 
   const reloadBoard = useCallback(async () => {
@@ -400,9 +400,9 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       const it: any = await api.createItem(boardId, t('新条目'));
       addItem({ id: it.id, group_id: it.group_id, name: it.name, version: it.version, values: {} });
-      flash('已新建条目，单击"条目"单元格重命名');
+      flash(t('已新建条目，单击"条目"单元格重命名'));
     } catch (e) {
-      flash(`新建失败：${(e as Error).message}`);
+      flash(`${t('新建失败：')}${(e as Error).message}`);
     } finally {
       setCreating(false);
     }
@@ -412,14 +412,14 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   const deleteSelected = useCallback(async () => {
     const sel = [...selectedIds];
     if (!sel.length) { flash(t('先勾选要删除的行（左侧复选框）')); return; }
-    if (!confirm(`把选中的 ${sel.length} 行移入回收站？`)) return;
+    if (!confirm(`${t('把选中的')} ${sel.length} ${t('行移入回收站？')}`)) return;
     try {
       await api.softDelete(sel);
       setSelectedIds(new Set());
       await reloadBoard();
-      flash(`已移入回收站 ${sel.length} 行`);
+      flash(`${t('已移入回收站')} ${sel.length} ${t('行')}`);
     } catch (e) {
-      flash(`删除失败：${(e as Error).message}`);
+      flash(`${t('删除失败：')}${(e as Error).message}`);
     }
   }, [selectedIds, reloadBoard]);
 
@@ -432,8 +432,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         try { await api.addColumn(boardId, name, type); } catch { /* 已存在同名列则跳过 */ }
       }
       await reloadBoard();
-      flash('已添加常用列：负责人 / 状态 / 截止日期');
-    } catch (e) { flash(`添加失败：${(e as Error).message}`); }
+      flash(t('已添加常用列：负责人 / 状态 / 截止日期'));
+    } catch (e) { flash(`${t('添加失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   }, [boardId, busy, reloadBoard]);
 
@@ -447,8 +447,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         : newColType === 'mirror' ? { connectBoardId: newColMirrorBoard } : undefined);
       await reloadBoard();
       setNewColName('');
-      flash(`已添加列「${name}」`);
-    } catch (e) { flash(`添加列失败：${(e as Error).message}`); }
+      flash(`${t('已添加列')}「${name}」`);
+    } catch (e) { flash(`${t('添加列失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   }, [boardId, newColName, newColType, newColFormula, newColMirrorBoard, busy, reloadBoard]);
 
@@ -461,19 +461,19 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       await api.addGroup(boardId, name);
       await reloadBoard();
       setNewGroupName('');
-      flash(`已添加分组「${name}」，去看板视图把条目拖进去`);
-    } catch (e) { flash(`添加分组失败：${(e as Error).message}`); }
+      flash(`${t('已添加分组')}「${name}」，${t('去看板视图把条目拖进去')}`);
+    } catch (e) { flash(`${t('添加分组失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   }, [boardId, newGroupName, busy, reloadBoard]);
 
   /** 删除列（连列值一起清理，不可恢复，需二次确认） */
   const removeColumn = useCallback(async (colId: string, colName: string) => {
-    if (!confirm(`删除列「${colName}」？该列所有数据会一并删除，不可恢复。`)) return;
+    if (!confirm(`${t('删除列')}「${colName}」？${t('该列所有数据会一并删除，不可恢复。')}`)) return;
     try {
       await api.deleteColumn(boardId, colId);
       await reloadBoard();
-      flash(`已删除列「${colName}」`);
-    } catch (e) { flash(`删除列失败：${(e as Error).message}`); }
+      flash(`${t('已删除列')}「${colName}」`);
+    } catch (e) { flash(`${t('删除列失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 列级权限（P1-2 互斥）：editPermission 与 viewPermission 二选一生效，设一个另一个自动回 all */
@@ -486,9 +486,9 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       await api.updateColumnSettings(boardId, col.id, s);
       await reloadBoard();
       flash(value === 'owner'
-        ? (kind === 'edit' ? `列「${col.name}」已限制为仅负责人编辑` : `列「${col.name}」已限制为仅负责人可见`)
-        : `列「${col.name}」已解除限制`);
-    } catch (e) { flash(`修改列权限失败：${(e as Error).message}`); }
+        ? (kind === 'edit' ? `${t('列')}「${col.name}」${t('已限制为仅负责人编辑')}` : `${t('列')}「${col.name}」${t('已限制为仅负责人可见')}`)
+        : `${t('列')}「${col.name}」${t('已解除限制')}`);
+    } catch (e) { flash(`${t('修改列权限失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 单元格保存：name 走本体接口，其余走 LWW updateCell
@@ -519,11 +519,11 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         await reloadBoard();
         return false;
       } else if (String(err.message ?? err).includes('FORBIDDEN')) {
-        flash('该列仅负责人（owner）可编辑');
+        flash(t('该列仅负责人（owner）可编辑'));
         await reloadBoard();
         return false;
       } else {
-        flash(`保存失败：${err.message ?? err}`);
+        flash(`${t('保存失败：')}${err.message ?? err}`);
         return false;
       }
     }
@@ -545,7 +545,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       }
       if (synced) {
         const colName = columns.find((c: any) => c.id === field)?.name ?? t('该列');
-        flash(`已同步「${colName}」到 ${synced} 个选中行`);
+        flash(`${t('已同步')}「${colName}」${t('到')} ${synced} ${t('个选中行')}`);
       }
     }
   }, [writeCellDirect, selectedIds, gridRows, columns]);
@@ -553,7 +553,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   /** 拖拽排序落库 */
   const saveOrder = useCallback(async (orders: { id: string; position: number }[]) => {
     try { await api.reorderItems(orders); flash(t('排序已保存')); }
-    catch (e) { flash(`排序保存失败：${(e as Error).message}`); await reloadBoard(); }
+    catch (e) { flash(`${t('排序保存失败：')}${(e as Error).message}`); await reloadBoard(); }
   }, [reloadBoard]);
 
   /** 删除标签 = 停用（P0-2）：保留历史数据，旧值照常展示，只是编辑时不可再选 */
@@ -563,8 +563,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.updateColumnSettings(boardId, col.id, { ...(col.settings ?? {}), inactiveLabels: next });
       await reloadBoard();
-      flash(cur.includes(label) ? `已恢复标签「${label}」` : `已停用标签「${label}」（旧数据保留）`);
-    } catch (e) { flash(`修改标签失败：${(e as Error).message}`); }
+      flash(cur.includes(label) ? `${t('已恢复标签')}「${label}」` : `${t('已停用标签')}「${label}」（${t('旧数据保留）')}`);
+    } catch (e) { flash(`${t('修改标签失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 设为完成语义标签（P0-3）：doneLabels 决定哪些标签算「完成」（甘特变灰、行名删除线） */
@@ -575,8 +575,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.updateColumnSettings(boardId, col.id, { ...(col.settings ?? {}), doneLabels: next });
       await reloadBoard();
-      flash(`「${label}」${cur.has(label) ? t('不再算作') : t('已设为')}完成状态`);
-    } catch (e) { flash(`修改失败：${(e as Error).message}`); }
+      flash(`「${label}」${cur.has(label) ? t('不再算作') : t('已设为')}${t('完成状态')}`);
+    } catch (e) { flash(`${t('修改失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 自定义选项（status/dropdown/tags）：添加预置选项 */
@@ -587,19 +587,19 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     const s: any = { ...(col.settings ?? {}) };
     const key = col.type === 'status' ? 'labels' : 'options';
     const list: any[] = Array.isArray(s[key]) ? [...s[key]] : [];
-    if (list.some((o) => (o?.label ?? o) === label)) { flash(`选项「${label}」已存在`); return; }
+    if (list.some((o) => (o?.label ?? o) === label)) { flash(`${t('选项')}「${label}」${t('已存在')}`); return; }
     list.push(col.type === 'status' ? { label, color: OPTION_COLORS[list.length % OPTION_COLORS.length] } : { label });
     s[key] = list;
     try {
       await api.updateColumnSettings(boardId, col.id, s);
       await reloadBoard();
-      flash(`已添加选项「${label}」`);
-    } catch (e) { flash(`添加选项失败：${(e as Error).message}`); }
+      flash(`${t('已添加选项')}「${label}」`);
+    } catch (e) { flash(`${t('添加选项失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 自定义选项：删除预置选项（status 同步清理 doneLabels/inactiveLabels） */
   const removeColumnOption = useCallback(async (col: any, label: string) => {
-    if (!confirm(`删除选项「${label}」？已使用该选项的单元格会保留原值，但无法再选择。`)) return;
+    if (!confirm(`${t('删除选项')}「${label}」？${t('已使用该选项的单元格会保留原值，但无法再选择。')}`)) return;
     const s: any = { ...(col.settings ?? {}) };
     const key = col.type === 'status' ? 'labels' : 'options';
     s[key] = (Array.isArray(s[key]) ? s[key] : []).filter((o: any) => (o?.label ?? o) !== label);
@@ -610,8 +610,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.updateColumnSettings(boardId, col.id, s);
       await reloadBoard();
-      flash(`已删除选项「${label}」`);
-    } catch (e) { flash(`删除选项失败：${(e as Error).message}`); }
+      flash(`${t('已删除选项')}「${label}」`);
+    } catch (e) { flash(`${t('删除选项失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 自定义选项：重命名预置选项（同步 doneLabels/inactiveLabels 引用） */
@@ -629,8 +629,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.updateColumnSettings(boardId, col.id, s);
       await reloadBoard();
-      flash(`已重命名「${oldLabel}」→「${newLabel}」`);
-    } catch (e) { flash(`重命名失败：${(e as Error).message}`); }
+      flash(`${t('已重命名')}「${oldLabel}」→「${newLabel}」`);
+    } catch (e) { flash(`${t('重命名失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 自定义选项：status 标签改颜色 */
@@ -640,7 +640,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       await api.updateColumnSettings(boardId, col.id, s);
       await reloadBoard();
-    } catch (e) { flash(`改色失败：${(e as Error).message}`); }
+    } catch (e) { flash(`${t('改色失败：')}${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
   /** 批量改状态（P0-4）：选中 ≥3 行时底部工具条，逐行 LWW 写入 */
@@ -649,12 +649,12 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   const sampleIds = useMemo(() => gridRows.filter((r) => r.name.startsWith(t('示例：'))).map((r) => r.id), [gridRows]);
   const removeSamples = useCallback(async () => {
     if (!sampleIds.length) return;
-    if (!confirm(`删除 ${sampleIds.length} 条示例条目？（可在回收站找回）`)) return;
+    if (!confirm(`${t('删除')} ${sampleIds.length} ${t('条示例条目？（可在回收站找回）')}`)) return;
     try {
       await api.softDelete(sampleIds);
       await reloadBoard();
-      flash(`已删除 ${sampleIds.length} 条示例条目`);
-    } catch (e) { flash(`删除失败：${(e as Error).message}`); }
+      flash(`${t('已删除')} ${sampleIds.length} ${t('条示例条目')}`);
+    } catch (e) { flash(`${t('删除失败：')}${(e as Error).message}`); }
   }, [sampleIds, reloadBoard]);
   const batchSetStatus = useCallback(async (label: string) => {
     if (!statusCol) return;
@@ -663,7 +663,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     for (const r of rows) {
       try { if (await writeCellDirect(r, statusCol.id, label)) ok++; else fail++; } catch { fail++; }
     }
-    flash(`批量改状态：成功 ${ok}${fail ? `，失败 ${fail}` : ''}`);
+    flash(`${t('批量改状态：成功')} ${ok}${fail ? `，${t('失败')} ${fail}` : ''}`);
   }, [statusCol, gridRows, selectedIds, writeCellDirect]);
 
   /** 批量编辑任意列（多选后对选中行统一写值） */
@@ -673,7 +673,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     for (const r of rows) {
       try { if (await writeCellDirect(r, col.id, value)) ok++; else fail++; } catch { fail++; }
     }
-    flash(`批量编辑「${col.name}」：成功 ${ok}${fail ? `，失败 ${fail}` : ''}`);
+    flash(`${t('批量编辑')}「${col.name}」：${t('成功')} ${ok}${fail ? `，${t('失败')} ${fail}` : ''}`);
     setBatchEditOpen(false);
   }, [gridRows, selectedIds, writeCellDirect]);
 
@@ -704,7 +704,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Manday');
     XLSX.writeFile(wb, `manday-export-${Date.now()}.xlsx`);
-    flash(tableFilters.length ? `已导出 Excel（筛选后 ${dataRows.length} 条）` : '已导出 Excel');
+    flash(tableFilters.length ? `${t('已导出')} Excel（${t('筛选后')} ${dataRows.length} ${t('条）')}` : t('已导出 Excel'));
   }, [exportRows, columns, tableFilters]);
 
   /** Excel 导入（第二十八批 → #57 两段式）：解析+映射 → 预览弹窗确认 → 逐行建条目 + 写单元格 */
@@ -718,7 +718,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       const headerMap = mapHeaders(sheet.headers, cols);
       setImportPreview({ fileName: file.name, sheet, headerMap });
     } catch (e) {
-      flash(`导入失败：${(e as Error).message}`);
+      flash(`${t('导入失败：')}${(e as Error).message}`);
     }
   }, [columns]);
 
@@ -751,7 +751,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
       for (const row of p.sheet.rows) {
         try {
           const converted = convertRow(row, headerMap, users);
-          if (!converted) { failRows.push('(空行/无条目名)'); continue; }
+          if (!converted) { failRows.push(t('(空行/无条目名)')); continue; }
           const item: any = await api.createItem(boardId, converted.name, firstGroup);
           let ver = item?.version ?? 1;
           for (const cell of converted.cells) {
@@ -762,9 +762,9 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         } catch (e) { failRows.push(`${row[t('条目')] ?? row[t('名称')] ?? row[t('任务')] ?? '?'}：${(e as Error).message}`); }
       }
       await reloadBoard();
-      flash(`导入完成：成功 ${okRows.length} 条${failRows.length ? `，失败 ${failRows.length} 条` : ''}`);
+      flash(`${t('导入完成：成功')} ${okRows.length} ${t('条')}${failRows.length ? `，${t('失败')} ${failRows.length} ${t('条')}` : ''}`);
     } catch (e) {
-      flash(`导入失败：${(e as Error).message}`);
+      flash(`${t('导入失败：')}${(e as Error).message}`);
     } finally {
       setImporting(false);
     }
@@ -784,7 +784,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: searchOpen ? '#e5eaff' : '#fff',
             cursor: 'pointer', fontSize: 13, color: searchOpen ? '#4f6ef7' : '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="search" size={15} />
-          搜索{searchQuery ? `：${searchQuery}` : ''}
+          {t('搜索')}{searchQuery ? `：${searchQuery}` : ''}
         </button>
         {searchOpen && (
           <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -796,7 +796,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: peopleFilter ? '#e5eaff' : '#fff',
             cursor: 'pointer', fontSize: 13, color: peopleFilter ? '#4f6ef7' : '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="users" size={15} />
-          成员{peopleFilter ? `：${companyUsers.find((u) => u.id === peopleFilter)?.name ?? ''}` : ''}
+          {t('成员')}{peopleFilter ? `：${companyUsers.find((u) => u.id === peopleFilter)?.name ?? ''}` : ''}
         </button>
         {peopleFilterOpen && (
           <div data-people-filter style={{ position: 'absolute', top: 48, left: 150, zIndex: 50, background: '#fff', borderRadius: 10,
@@ -815,7 +815,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: filterOpen || tableFilters.length ? '#e5eaff' : '#fff',
             cursor: 'pointer', fontSize: 13, color: tableFilters.length ? '#4f6ef7' : '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="filter" size={15} />
-          筛选{tableFilters.length ? ` (${tableFilters.length})` : ''}
+          {t('筛选')}{tableFilters.length ? ` (${tableFilters.length})` : ''}
         </button>
         {filterOpen && (
           <div data-filter-popover style={{ position: 'absolute', top: 48, left: 230, zIndex: 50, background: '#fff', borderRadius: 10,
@@ -892,7 +892,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             })}
             {tableFilters.length === 0 && <div style={{ fontSize: 12, color: '#a0a4b1', padding: '4px 0 8px' }}>{t('还没有筛选条件，点下方添加')}</div>}
             <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
-              <button data-filter-pop-add onClick={addTableFilter} style={{ padding: '5px 12px', borderRadius: 6, border: '1px dashed #4f6ef7', background: '#f5f7ff', color: '#4f6ef7', cursor: 'pointer', fontSize: 12 }}>＋ 添加条件</button>
+              <button data-filter-pop-add onClick={addTableFilter} style={{ padding: '5px 12px', borderRadius: 6, border: '1px dashed #4f6ef7', background: '#f5f7ff', color: '#4f6ef7', cursor: 'pointer', fontSize: 12 }}>{t('＋ 添加条件')}</button>
               {tableFilters.length > 0 && <button data-filter-pop-clear onClick={clearTableFilters} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: 'none', color: '#7a7f8c', cursor: 'pointer', fontSize: 12 }}>{t('清除全部')}</button>}
             </div>
           </div>
@@ -901,14 +901,14 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: mgrOpen ? '#e5eaff' : '#fff',
             cursor: 'pointer', fontSize: 13, color: mgrOpen ? '#4f6ef7' : '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="board" size={15} />
-          列与分组
+          {t('列与分组')}
         </button>
         {mgrOpen && (
           <div data-mgr-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 50, background: '#fff', borderRadius: 12,
             boxShadow: '0 8px 30px rgba(20,30,70,.15)', padding: 16, width: 440, maxHeight: '70vh', overflow: 'auto' }}>
             {!isOwner && (
               <div style={{ marginBottom: 10, padding: '8px 12px', background: '#fff8e6', borderRadius: 8, fontSize: 12, color: '#b8860b' }}>
-                仅看板负责人可修改结构（列/分组）；你可以编辑条目内容
+                {t('仅看板负责人可修改结构（列/分组）；你可以编辑条目内容')}
               </div>
             )}
             {isOwner && (<>
@@ -948,7 +948,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                 style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
             </div>
             </>)}
-            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>现有列{isOwner ? '（✕ 删除 · 编辑/查看权限二选一）' : ''}</b>
+            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>{t('现有列')}{isOwner ? t('（✕ 删除 · 编辑/查看权限二选一）') : ''}</b>
             {columns.map((c: any) => {
               const ep = c.settings?.editPermission ?? c.settings?.editable;
               const vp = c.settings?.viewPermission;
@@ -965,7 +965,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                       return <span key={l.label}
                         onClick={(e) => { if (!isOwner) return; e.shiftKey ? toggleDoneLabel(c, l.label) : toggleLabelInactive(c, l.label); }}
                         onDoubleClick={() => { if (!isOwner) return; const v = prompt(t('重命名标签'), l.label); if (v && v.trim() && v.trim() !== l.label) renameColumnOption(c, l.label, v.trim()); }}
-                        title={isOwner ? (inactive ? t('已停用，点恢复') : '点击停用标签 · 双击重命名 · 点色块换色 · Shift+点设完成') : t('仅负责人可修改标签')}
+                        title={isOwner ? (inactive ? t('已停用，点恢复') : t('点击停用标签 · 双击重命名 · 点色块换色 · Shift+点设完成')) : t('仅负责人可修改标签')}
                         style={{ cursor: isOwner ? 'pointer' : 'default', fontSize: 11, padding: '1px 7px', borderRadius: 10,
                           background: `${chip}22`, color: inactive ? UI.textFaint : chip,
                           textDecoration: inactive ? 'line-through' : 'none',
@@ -996,7 +996,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                       </span>;
                     })}
                     {isOwner && (
-                      <input data-option-input={c.id} placeholder={c.type === 'dropdown' ? '＋ 新选项' : '＋ 新标签'} onKeyDown={(e) => {
+                      <input data-option-input={c.id} placeholder={c.type === 'dropdown' ? t('＋ 新选项') : t('＋ 新标签')} onKeyDown={(e) => {
                         if (e.key === 'Enter') { addColumnOption(c, (e.target as HTMLInputElement).value); (e.target as HTMLInputElement).value = ''; }
                       }} style={{ width: 66, padding: '1px 6px', borderRadius: 10, border: '1px dashed #b5bac8', fontSize: 11 }} />
                     )}
@@ -1033,14 +1033,14 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                   onDoubleClick={() => {
                     const v = prompt(t('重命名分组'), g.name);
                     if (v && v.trim() && v.trim() !== g.name) {
-                      api.renameGroup(boardId, g.id, v.trim()).then(reloadBoard).catch((e) => flash(`重命名失败：${(e as Error).message}`));
+                      api.renameGroup(boardId, g.id, v.trim()).then(reloadBoard).catch((e) => flash(`${t('重命名失败：')}${(e as Error).message}`));
                     }
                   }}
                   title={t('双击重命名')}>{g.name}</span>
                 <button title={t('删除分组（条目会变为无分组）')}
                   onClick={() => {
-                    if (!confirm(`删除分组「${g.name}」？组内条目将变为无分组。`)) return;
-                    api.deleteGroup(boardId, g.id).then(reloadBoard).catch((e) => flash(`删除分组失败：${(e as Error).message}`));
+                    if (!confirm(`${t('删除分组')}「${g.name}」？${t('组内条目将变为无分组。')}`)) return;
+                    api.deleteGroup(boardId, g.id).then(reloadBoard).catch((e) => flash(`${t('删除分组失败：')}${(e as Error).message}`));
                   }}
                   style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
               </div>
@@ -1053,8 +1053,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                 style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
             </div>
             <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
-              共 {groups.length} 个分组<br />
-              状态列标签：点一下停用（旧数据保留），再点恢复；带 ✓ 边框的是「完成」语义标签
+              {t('共')}{groups.length} {t('个分组')}<br />
+              {t('状态列标签：点一下停用（旧数据保留），再点恢复；带 ✓ 边框的是「完成」语义标签')}
             </div>
             </>)}
           </div>
@@ -1063,21 +1063,21 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           <button onClick={removeSamples} data-remove-samples="1"
             style={{ padding: '6px 14px', borderRadius: 8, border: '1px dashed #b8860b', background: '#fff8e6',
               cursor: 'pointer', fontSize: 13, color: '#b8860b' }}>
-            删除 {sampleIds.length} 条示例
+            {t('删除')}{sampleIds.length} {t('条示例')}
           </button>
         )}
         <button data-auto-trigger="1" onClick={() => setAutoOpen(!autoOpen)}
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: autoOpen ? '#e5eaff' : '#fff',
             cursor: 'pointer', fontSize: 13, color: autoOpen ? '#4f6ef7' : '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="bolt" size={14} strokeWidth={2} />
-          自动化
+          {t('自动化')}
         </button>
         {autoOpen && <div data-auto-panel="1"><AutomationPanel boardId={boardId} onClose={() => setAutoOpen(false)} flash={flash} /></div>}
         <button data-export-xlsx onClick={exportXLSX}
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
             cursor: 'pointer', fontSize: 13, color: '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="download" size={15} />
-          导出 Excel{tableFilters.length ? t('（筛选后）') : ''}
+          {t('导出 Excel')}{tableFilters.length ? t('（筛选后）') : ''}
         </button>
         <input ref={importFileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }}
           onChange={(e) => {
@@ -1089,12 +1089,12 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
             cursor: importing ? 'wait' : 'pointer', fontSize: 13, color: '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="upload" size={15} />
-          {importing ? t('导入中…') : '导入 Excel'}
+          {importing ? t('导入中…') : t('导入 Excel')}
         </button>
         <button data-views-trigger="1" onClick={() => setViewsOpen(!viewsOpen)}
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: viewsOpen ? '#eef1fe' : '#fff',
             cursor: 'pointer', fontSize: 13, color: viewsOpen ? '#4f6ef7' : '#7a7f8c' }}>
-          ⧉ 视图{activeViewId ? `：${views.find((v) => v.id === activeViewId)?.name ?? ''}${views.find((v) => v.id === activeViewId)?.locked ? ' ' : ''}` : ''}
+          {t('⧉ 视图')}{activeViewId ? `：${views.find((v) => v.id === activeViewId)?.name ?? ''}${views.find((v) => v.id === activeViewId)?.locked ? ' ' : ''}` : ''}
         </button>
         {viewsOpen && (
           <div data-views-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 50, background: '#fff', borderRadius: 12,
@@ -1123,7 +1123,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             <button data-preset-views onClick={applyPresetViews} disabled={busy}
               style={{ marginTop: 8, width: '100%', padding: '8px 0', borderRadius: 8, border: '1px dashed #4f6ef7',
                 background: '#f5f7ff', color: '#4f6ef7', cursor: busy ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
-              <Icon name="sparkle" size={14} color="#4f6ef7" /> 一键套用预设视图集（表格/看板/日历/甘特/Workload/分析）
+              <Icon name="sparkle" size={14} color="#4f6ef7" /> {t('一键套用预设视图集（表格/看板/日历/甘特/Workload/分析）')}
             </button>
             <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
               <input value={newViewName} onChange={(e) => setNewViewName(e.target.value)} placeholder={t('视图名')}
@@ -1132,8 +1132,8 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                 style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('保存')}</button>
             </div>
             <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
-              当前排序：{sortBy ? `${sortBy === 'name' ? t('条目') : columns.find((c: any) => c.id === sortBy)?.name ?? sortBy} ${sortDir === 'desc' ? t('降序') : t('升序')}` : t('未排序')}<br />
-              锁定后仅负责人可改配置 · ★ 设为我的默认视图（只影响自己）
+              {t('当前排序')}：{sortBy ? `${sortBy === 'name' ? t('条目') : columns.find((c: any) => c.id === sortBy)?.name ?? sortBy} ${sortDir === 'desc' ? t('降序') : t('升序')}` : t('未排序')}<br />
+              {t('锁定后仅负责人可改配置 · ★ 设为我的默认视图（只影响自己）')}
             </div>
           </div>
         )}
@@ -1144,23 +1144,23 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ background: '#fff', borderRadius: 12, padding: 20, width: 620, maxHeight: '80vh', overflow: 'auto',
             boxShadow: '0 12px 40px rgba(0,0,0,.25)' }}>
-            <b style={{ fontSize: 15 }}>导入预览 — {importPreview.fileName}</b>
+            <b style={{ fontSize: 15 }}>{t('导入预览 —')}{importPreview.fileName}</b>
             <div style={{ fontSize: 12, color: '#7a7f8c', margin: '6px 0 10px' }}>
-              共 {importPreview.sheet.rows.length} 行数据 · 确认后写入当前看板
+              {t('共')}{importPreview.sheet.rows.length} {t('行数据 · 确认后写入当前看板')}
             </div>
             <b style={{ fontSize: 13 }}>{t('列映射')}</b>
             <div style={{ margin: '6px 0 12px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {importPreview.sheet.headers.filter((h) => h).map((h) => {
                 const m = importPreview.headerMap[h];
-                const tag = m === 'name' ? { text: '→ 条目名', bg: '#eef1fe', color: '#4f6ef7' }
+                const tag = m === 'name' ? { text: t('→ 条目名'), bg: '#eef1fe', color: '#4f6ef7' }
                   : m ? { text: `→ ${m.name}（${typeLabel(m.type)}）`, bg: '#e6f7ef', color: '#00a25b' }
-                  : isOwner ? { text: '→ 新建列', bg: '#fff8e6', color: '#b8860b' }
-                  : { text: '→ 忽略（无匹配列）', bg: '#f0f1f5', color: '#a0a4b1' };
+                  : isOwner ? { text: t('→ 新建列'), bg: '#fff8e6', color: '#b8860b' }
+                  : { text: t('→ 忽略（无匹配列）'), bg: '#f0f1f5', color: '#a0a4b1' };
                 return <span key={h} style={{ fontSize: 12, padding: '2px 9px', borderRadius: 9, background: tag.bg, color: tag.color }}>
                   {h} {tag.text}</span>;
               })}
             </div>
-            <b style={{ fontSize: 13 }}>前 5 行样例</b>
+            <b style={{ fontSize: 13 }}>{t('前 5 行样例')}</b>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, margin: '6px 0 14px' }}>
               <thead><tr>{importPreview.sheet.headers.filter((h) => h).map((h) => (
                 <th key={h} style={{ padding: '4px 8px', borderBottom: '1px solid #e6e8ef', textAlign: 'left', color: '#7a7f8c' }}>{h}</th>))}</tr></thead>
@@ -1174,7 +1174,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               <button data-import-confirm onClick={confirmImport} disabled={importing}
                 style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff',
                   cursor: importing ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
-                {importing ? t('导入中…') : `确认导入 ${importPreview.sheet.rows.length} 行`}
+                {importing ? t('导入中…') : `${t('确认导入')} ${importPreview.sheet.rows.length} ${t('行')}`}
               </button>
             </div>
           </div>
@@ -1186,7 +1186,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           background: UI.text, color: '#fff', borderRadius: 12, padding: '9px 16px',
           display: 'flex', gap: 10, alignItems: 'center', boxShadow: '0 10px 30px rgba(0,0,0,.25)', zIndex: 80,
           fontSize: 13 }}>
-          <span>已选 {selectedIds.size} 行</span>
+          <span>{t('已选')}{selectedIds.size} {t('行')}</span>
           {statusCol && (
             <select data-batch-status defaultValue="" title={t('批量改状态')}
               onChange={(e) => { const v = e.target.value; if (v) { batchSetStatus(v); e.target.value = ''; } }}
@@ -1199,13 +1199,13 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           )}
           <button data-batch-delete onClick={() => { deleteSelected(); }}
             style={{ border: 'none', background: 'transparent', color: '#ff9aa9', cursor: 'pointer', fontSize: 13 }}>
-            移入回收站</button>
+            {t('移入回收站')}</button>
           <button data-batch-edit onClick={() => setBatchEditOpen(true)}
             style={{ border: 'none', background: 'transparent', color: '#9db8ff', cursor: 'pointer', fontSize: 13 }}>
-            ✎ 批量编辑</button>
+            {t('✎ 批量编辑')}</button>
           <button data-batch-clear onClick={() => { setSelectedIds(new Set()); setClearSignal((s) => s + 1); }}
             style={{ border: 'none', background: 'transparent', color: '#c5c9d4', cursor: 'pointer', fontSize: 13 }}>
-            清除选择</button>
+            {t('清除选择')}</button>
         </div>
       )}
       {/* 批量编辑弹窗（任意列） */}
@@ -1228,15 +1228,15 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             <div data-empty-hint style={{ margin: 24, padding: '32px 20px', textAlign: 'center', background: '#f7f8fb',
               borderRadius: 12, border: '1px dashed #d5d9e3' }}>
               <div style={{ fontSize: 26, marginBottom: 8 }}></div>
-              <b style={{ fontSize: 14 }}>这个 Board 还没有条目</b>
+              <b style={{ fontSize: 14 }}>{t('这个 Board 还没有条目')}</b>
               <div style={{ color: '#7a7f8c', fontSize: 12, marginTop: 6 }}>
-                点左上角「＋ 新建条目」开始，或用「列与分组」先建状态/人员/日期列
+                {t('点左上角「＋ 新建条目」开始，或用「列与分组」先建状态/人员/日期列')}
               </div>
               {isOwner && columns.length === 0 && (
                 <button data-quick-columns onClick={addCommonColumns}
                   style={{ marginTop: 14, padding: '8px 18px', borderRadius: 8, border: '1px dashed #4f6ef7',
                     background: '#f5f7ff', color: '#4f6ef7', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
-                  <Icon name="sparkle" size={14} color="#4f6ef7" /> 一键添加常用列（负责人 / 状态 / 截止日期）
+                  <Icon name="sparkle" size={14} color="#4f6ef7" /> {t('一键添加常用列（负责人 / 状态 / 截止日期）')}
                 </button>
               )}
             </div>
@@ -1263,36 +1263,36 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               try {
                 await api.addColumn(boardId, name, type, settings);
                 await reloadBoard();
-                flash(`已添加列「${name}」`);
-              } catch (e) { flash(`添加列失败：${(e as Error).message}`); }
+                flash(`${t('已添加列')}「${name}」`);
+              } catch (e) { flash(`${t('添加列失败：')}${(e as Error).message}`); }
             }}
             onRenameColumn={async (colId, name) => {
               try {
                 await api.renameColumn(boardId, colId, name);
                 await reloadBoard();
-                flash(`已重命名为「${name}」`);
-              } catch (e) { flash(`重命名失败：${(e as Error).message}`); }
+                flash(`${t('已重命名为')}「${name}」`);
+              } catch (e) { flash(`${t('重命名失败：')}${(e as Error).message}`); }
             }}
             onChangeColumnType={async (colId, type, settings) => {
               try {
                 await api.changeColumnType(boardId, colId, type, settings);
                 await reloadBoard();
-                flash(`列类型已更改为「${type}」`);
-              } catch (e) { flash(`更改类型失败：${(e as Error).message}`); }
+                flash(`${t('列类型已更改为')}「${type}」`);
+              } catch (e) { flash(`${t('更改类型失败：')}${(e as Error).message}`); }
             }}
             onDeleteColumn={async (colId) => {
               try {
                 await api.deleteColumn(boardId, colId);
                 await reloadBoard();
                 flash(t('列已删除'));
-              } catch (e) { flash(`删除列失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('删除列失败：')}${(e as Error).message}`); }
             }}
             onDuplicateColumn={async (colId) => {
               try {
                 await api.duplicateColumn(boardId, colId);
                 await reloadBoard();
                 flash(t('列已复制'));
-              } catch (e) { flash(`复制列失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('复制列失败：')}${(e as Error).message}`); }
             }}
             onReorderColumn={async (order) => {
               try { await api.reorderColumns(boardId, order); } catch { /* 静默，本地已换序 */ }
@@ -1305,50 +1305,50 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               try {
                 await api.renameGroup(boardId, gid, name);
                 await reloadBoard();
-                flash(`分组已重命名为「${name}」`);
-              } catch (e) { flash(`重命名分组失败：${(e as Error).message}`); }
+                flash(`${t('分组已重命名为')}「${name}」`);
+              } catch (e) { flash(`${t('重命名分组失败：')}${(e as Error).message}`); }
             }}
             onAddGroup={async (name) => {
               try {
                 await api.addGroup(boardId, name);
                 await reloadBoard();
-                flash(`已添加分组「${name}」`);
-              } catch (e) { flash(`添加分组失败：${(e as Error).message}`); }
+                flash(`${t('已添加分组')}「${name}」`);
+              } catch (e) { flash(`${t('添加分组失败：')}${(e as Error).message}`); }
             }}
             onDeleteGroup={async (gid) => {
               try {
                 await api.deleteGroup(boardId, gid);
                 await reloadBoard();
                 flash(t('分组已删除，条目已移至未分组'));
-              } catch (e) { flash(`删除分组失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('删除分组失败：')}${(e as Error).message}`); }
             }}
             onDuplicateGroup={async (gid) => {
               try {
                 await api.duplicateGroup(boardId, gid);
                 await reloadBoard();
                 flash(t('分组已复制（含条目）'));
-              } catch (e) { flash(`复制分组失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('复制分组失败：')}${(e as Error).message}`); }
             }}
             onDuplicateItem={async (itemId) => {
               try {
                 await api.duplicateItem(itemId);
                 await reloadBoard();
                 flash(t('行已复制'));
-              } catch (e) { flash(`复制行失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('复制行失败：')}${(e as Error).message}`); }
             }}
             onDeleteItem={async (itemId) => {
               try {
                 await api.softDelete([itemId]);
                 await reloadBoard();
                 flash(t('行已移至回收站'));
-              } catch (e) { flash(`删除行失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('删除行失败：')}${(e as Error).message}`); }
             }}
             onMoveItem={async (itemId, groupId) => {
               try {
                 await api.updateItem(itemId, { groupId: groupId ?? undefined });
                 await reloadBoard();
                 flash(t('行已移动'));
-              } catch (e) { flash(`移动行失败：${(e as Error).message}`); }
+              } catch (e) { flash(`${t('移动行失败：')}${(e as Error).message}`); }
             }}
           />
         </>
@@ -1427,7 +1427,7 @@ function BatchEditModal({ columns, onClose, onApply }: {
         )}
         {col && ['text', 'longtext', 'number', 'tags'].includes(col.type) && (
           <input data-batch-edit-value type={col.type === 'number' ? 'number' : 'text'} value={value} onChange={(e) => setValue(e.target.value)}
-            placeholder={col.type === 'tags' ? '逗号/顿号分隔多个标签' : t('输入新值')}
+            placeholder={col.type === 'tags' ? t('逗号/顿号分隔多个标签') : t('输入新值')}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
         )}
 

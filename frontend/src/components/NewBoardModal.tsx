@@ -23,7 +23,7 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
         setTpls(list);
         if (list.length && !list.some((t) => t.key === selected)) setSelected(list[0].key);
       })
-      .catch((e) => setErr(`模板加载失败：${(e as Error).message}`));
+      .catch((e) => setErr(`${t('模板加载失败：')}${(e as Error).message}`));
   }, []);
 
   async function create() {
@@ -32,7 +32,7 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
     try {
       const r: any = await api.instantiateTemplate(selected, name.trim(), withSamples);
       const boardId = r?.boardId ?? r?.id;
-      if (!boardId) throw new Error('模板创建未返回 Board ID');
+      if (!boardId) throw new Error(t('模板创建未返回 Board ID'));
       onCreated(boardId);
       onClose();
     } catch (e) {
@@ -47,7 +47,7 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
       zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={(e) => e.stopPropagation()} style={{
         width: 620, background: '#fff', borderRadius: 14, padding: 22, boxShadow: '0 16px 48px rgba(0,0,0,.2)' }}>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>新建 Board</div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{t('新建 Board')}</div>
         <div style={{ fontSize: 12, color: '#7a7f8c', marginBottom: 16 }}>{t('建议从模板开始，保持团队结构一致 · 可附带示例数据快速上手')}</div>
 
         {err && <div style={{ background: '#fff1f0', color: '#e2445c', borderRadius: 8, padding: '8px 12px',
@@ -74,7 +74,7 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
             fontSize: 14, outline: 'none', marginBottom: 10, boxSizing: 'border-box' }} />
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5a6072', marginBottom: 14, cursor: 'pointer' }}>
           <input type="checkbox" checked={withSamples} onChange={(e) => setWithSamples(e.target.checked)} data-with-samples />
-          附带示例数据（5 条样例条目，随时可一键删除）
+          {t('附带示例数据（5 条样例条目，随时可一键删除）')}
         </label>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <button onClick={onClose} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',

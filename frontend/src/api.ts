@@ -1,6 +1,7 @@
 /**
  * API 客户端 — 统一封装鉴权与 409 冲突处理
  */
+import { t } from './i18n';
 const BASE = '/api';
 const TOKEN_KEY = 'manday_token';
 
@@ -230,7 +231,7 @@ export async function aiChatStream(boardId: string | undefined, message: string)
     body: JSON.stringify({ boardId, message }),
   });
   if (!res.ok || !res.body) {
-    throw new Error(`AI 服务不可用（${res.status}）`);
+    throw new Error(`AI ${t('服务不可用')}（${res.status}）`);
   }
   return res.body.getReader();
 }

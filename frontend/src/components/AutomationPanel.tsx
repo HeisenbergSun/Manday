@@ -45,7 +45,7 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
     { v: 'status_changed', label: t('条目状态变为') },
     { v: 'date_arriving', label: t('条目截止日期临近') },
     { v: 'item_created', label: t('新条目被创建') },
-    { v: 'mention', label: '有人在评论里 @人' },
+    { v: 'mention', label: t('有人在评论里 @人') },
   ];
   const thenOptions = [
     { v: 'notify', label: t('通知相关负责人') },
@@ -57,15 +57,15 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
     if (busy) return;
     // 组装 trigger/action（与后端 worker matchTrigger 的类型对齐）
     let trigger: any = {}, action: any = {}, name = '';
-    if (when === 'status_changed') { trigger = { type: 'status_changed', to }; name = `状态变为「${to}」→`; }
-    else if (when === 'date_arriving') { trigger = { type: 'date_arriving', days: Number(days) || 1 }; name = `截止前 ${days} 天 →`; }
-    else if (when === 'item_created') { trigger = { type: 'item_created' }; name = '新条目创建 →'; }
-    else { trigger = { type: 'mention', to: '@self' }; name = '被 @提及 →'; }
+    if (when === 'status_changed') { trigger = { type: 'status_changed', to }; name = `${t('状态变为')}「${to}」→`; }
+    else if (when === 'date_arriving') { trigger = { type: 'date_arriving', days: Number(days) || 1 }; name = `${t('截止前')} ${days} ${t('天')} →`; }
+    else if (when === 'item_created') { trigger = { type: 'item_created' }; name = t('新条目创建 →'); }
+    else { trigger = { type: 'mention', to: '@self' }; name = t('被 @提及 →'); }
     if (then === 'notify') { action = { type: 'notify', userIds: ['@assignee'] }; name += t('通知负责人'); }
     else if (then === 'move_group') {
       const g = groups.find((x: any) => x.name === group);
       if (!g) { flash(t('请选择目标分组')); return; }
-      action = { type: 'move_group', groupId: g.id }; name += `移动到「${group}」`;
+      action = { type: 'move_group', groupId: g.id }; name += `${t('移动到')}「${group}」`;
     } else {
       if (!fieldColId) { flash(t('请选择要修改的列')); return; }
       let v: unknown = fieldValue;
@@ -73,14 +73,14 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
       else if (fieldCol?.type === 'checkbox') v = fieldValue === 'true';
       else if (fieldCol?.type === 'people') v = fieldValue ? [fieldValue] : [];
       else if (fieldCol?.type === 'tags') v = fieldValue ? fieldValue.split(/[,，;；]/).map((s: string) => s.trim()).filter(Boolean) : [];
-      action = { type: 'update_field', columnId: fieldColId, value: v }; name += `修改「${fieldCol?.name ?? t('字段')}」`;
+      action = { type: 'update_field', columnId: fieldColId, value: v }; name += `${t('修改')}「${fieldCol?.name ?? t('字段')}」`;
     }
     setBusy(true);
     try {
       await api.autoCreate(boardId, { trigger, action, name, source: 'ui-sentence' });
       flash(t('自动化已创建'));
       onDone();
-    } catch (e) { flash(`创建失败：${(e as Error).message}`); }
+    } catch (e) { flash(`${t('创建失败：')}${(e as Error).message}`); }
     finally { setBusy(false); }
   };
 
@@ -134,7 +134,7 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
         </button>
       </div>
       {when === 'status_changed' && !statusLabels.length && (
-        <div style={{ fontSize: 12, color: '#b8860b', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}><Icon name="warning" size={14} /> 这个 Board 没有状态列——句子里的「状态」先用通用标签，请先去表格视图加状态列</div>
+        <div style={{ fontSize: 12, color: '#b8860b', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}><Icon name="warning" size={14} /> {t('这个 Board 没有状态列——句子里的「状态」先用通用标签，请先去表格视图加状态列')}</div>
       )}
     </div>
   );
@@ -149,17 +149,17 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
   useEffect(() => { load(); }, [load]);
 
   const remove = async (id: string, name: string) => {
-    if (!confirm(`删除自动化「${name}」？`)) return;
+    if (!confirm(`${t('删除自动化')}「${name}」？`)) return;
     try { await api.autoRemove(boardId, id); await load(); flash(t('已删除自动化')); }
-    catch (e) { flash(`删除失败：${(e as Error).message}`); }
+    catch (e) { flash(`${t('删除失败：')}${(e as Error).message}`); }
   };
 
   const pretty = (r: any) => {
     const t = r.trigger ?? {}, a = r.action ?? {};
-    const when = t.type === 'status_changed' ? `状态变为「${t.to}」`
-      : t.type === 'date_arriving' ? `截止前 ${t.days} 天`
+    const when = t.type === 'status_changed' ? `${t('状态变为')}「${t.to}」`
+      : t.type === 'date_arriving' ? `${t('截止前')} ${t.days} ${t('天')}`
       : t.type === 'item_created' ? t('新条目创建')
-      : t.type === 'mention' ? '被 @提及'
+      : t.type === 'mention' ? t('被 @提及')
       : t.type === 'assignee_changed' ? t('被指派给我')
       : t.type ?? '—';
     const act = a.type === 'notify' ? t('通知负责人')
@@ -177,7 +177,7 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
         <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
       </div>
       <SentenceRule boardId={boardId} onDone={load} flash={flash} />
-      <b style={{ fontSize: 13, display: 'block', margin: '14px 0 6px' }}>本 Board 的自动化（{rules.length}）</b>
+      <b style={{ fontSize: 13, display: 'block', margin: '14px 0 6px' }}>{t('本 Board 的自动化')}（{rules.length}）</b>
       {rules.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c' }}>{t('还没有自动化——用上面的句子创建一个')}</div>}
       {rules.map((r) => (
         <div key={r.id} data-auto-rule={r.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0',
@@ -188,7 +188,7 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
         </div>
       ))}
       <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
-        规则由后台异步执行（触发 → 匹配 → 动作），全部动作记录在审计日志
+        {t('规则由后台异步执行（触发 → 匹配 → 动作），全部动作记录在审计日志')}
       </div>
     </div>
   );

@@ -44,12 +44,12 @@ export function DashboardPage({ boardIds, onOpenItem }: { boardIds: string[]; on
     <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(320px,1fr))', gap: 16 }}>
       {err && (
         <div style={{ gridColumn: '1/-1', background: '#fff1f0', color: '#e2445c', borderRadius: 10,
-          padding: '10px 14px', fontSize: 12 }}>加载失败：{err}</div>
+          padding: '10px 14px', fontSize: 12 }}>{t('加载失败：')}{err}</div>
       )}
       {loading && <div style={{ gridColumn: '1/-1', color: '#7a7f8c', fontSize: 12 }}>{t('加载中…')}</div>}
       {/* Battery 进度条 */}
       <div style={{ background: '#fff', borderRadius: 12, padding: 18, border: '1px solid #e6e8ef' }}>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="dashboard" size={15} color="#4f6ef7" />各 Board 进度</div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="dashboard" size={15} color="#4f6ef7" />{t('各 Board 进度')}</div>
         {battery.map((b) => (
           <div key={b.id} style={{ marginBottom: 12, fontSize: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
@@ -82,7 +82,7 @@ export function DashboardPage({ boardIds, onOpenItem }: { boardIds: string[]; on
 
       {/* 跨板逾期任务（第十九批） */}
       <div data-dash-overdue style={{ background: '#fff', borderRadius: 12, padding: 18, border: '1px solid #e6e8ef' }}>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="warning" size={15} color="#e2445c" />跨 Board 逾期任务</div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="warning" size={15} color="#e2445c" />{t('跨 Board 逾期任务')}</div>
         {overdue.map((o: any) => (
           <div key={o.id} data-overdue-row={o.name} onClick={() => onOpenItem?.(o.id)}
             style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, padding: '5px 8px', borderRadius: 7,
@@ -101,7 +101,7 @@ export function DashboardPage({ boardIds, onOpenItem }: { boardIds: string[]; on
         {(() => { const mx = Math.max(1, ...rank.map((r: any) => r.cnt)); return rank.map((r: any) => (
           <div key={r.name} style={{ marginBottom: 8, fontSize: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-              <b>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} 条</span>
+              <b>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} {t('条')}</span>
             </div>
             <div style={{ height: 7, background: '#eef0f5', borderRadius: 4 }}>
               <div style={{ width: `${(r.cnt / mx) * 100}%`, height: '100%', borderRadius: 4,

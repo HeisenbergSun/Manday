@@ -122,7 +122,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
     try {
       const r: any = await api.updateCell(draggingId, dateCol.id, dayKey, item.version);
       if (r?.version) store.patchItem(draggingId, { version: r.version } as any);
-      useToast.getState().toast(`已移至 ${dayKey}`, 'success');
+      useToast.getState().toast(`${t('已移至')} ${dayKey}`, 'success');
     } catch {
       store.patchItem(draggingId, { values: { ...(item as any).values, [dateCol.id]: prev } } as any);
       useToast.getState().toast(t('移动失败，已回滚'), 'error');
@@ -131,11 +131,11 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
   }, [draggingId, dateCol]);
 
   if (!dateCol) {
-    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能按截止日期显示在日历上</div>;
+    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能按截止日期显示在日历上')}</div>;
   }
 
   const selItems = selected ? buckets[selected] ?? [] : [];
-  const monthLabel = `${cursor.y} 年 ${cursor.m + 1} 月`;
+  const monthLabel = `${cursor.y} ${t('年')} ${cursor.m + 1} ${t('月')}`;
   const weekLabel = weekCells.length > 0
     ? `${weekCells[0].key.slice(5).replace('-', '/')} ~ ${weekCells[6].key.slice(5).replace('-', '/')}`
     : '';
@@ -151,12 +151,12 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             <button data-cal-mode="month" onClick={() => setCalMode('month')}
               style={{ padding: '5px 12px', fontSize: 12, border: 'none', cursor: 'pointer',
                 background: calMode === 'month' ? '#4f6ef7' : '#fff', color: calMode === 'month' ? '#fff' : '#7a7f8c' }}>
-              月视图
+              {t('月视图')}
             </button>
             <button data-cal-mode="week" onClick={() => setCalMode('week')}
               style={{ padding: '5px 12px', fontSize: 12, border: 'none', cursor: 'pointer',
                 background: calMode === 'week' ? '#4f6ef7' : '#fff', color: calMode === 'week' ? '#fff' : '#7a7f8c' }}>
-              周视图
+              {t('周视图')}
             </button>
           </div>
           {/* 导航 */}
@@ -180,7 +180,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             setSelected(todayKey);
           }} style={{ ...navBtn, width: 'auto', padding: '4px 10px', fontSize: 12 }}>{t('今天')}</button>
           <span style={{ fontSize: 12, color: '#7a7f8c', marginLeft: 'auto' }}>
-            按「{dateCol.name}」列展示 · 共 {totalCount} 条目 · 拖拽条目可改日期
+            {t('按「')}{dateCol.name}」{t('列展示')} · {t('共')} {totalCount} {t('条目')} · {t('拖拽条目可改日期')}
           </span>
         </div>
 
@@ -222,7 +222,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                       {it.name}
                     </div>
                   ))}
-                  {list.length > 3 && <div style={{ fontSize: 10, color: '#7a7f8c' }}>还有 {list.length - 3} 条…</div>}
+                  {list.length > 3 && <div style={{ fontSize: 10, color: '#7a7f8c' }}>{t('还有')}{list.length - 3} {t('条…')}</div>}
                 </div>
               );
             })}
@@ -246,7 +246,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                   }}>
                   <div style={{ fontWeight: c.isToday ? 800 : 600, color: c.isToday ? '#4f6ef7' : '#33333f', marginBottom: 6,
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-                    <span>{c.weekday} {c.day}日</span>
+                    <span>{c.weekday} {c.day}{t('日')}</span>
                     {list.length > 0 && <span style={{ fontSize: 10, background: '#4f6ef7', color: '#fff', borderRadius: 8, padding: '0 5px', fontWeight: 600 }}>{list.length}</span>}
                   </div>
                   <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>

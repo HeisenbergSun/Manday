@@ -140,12 +140,12 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
   useEffect(() => { if (panel === 'trash') api.globalTrash().then((t) => setTrash(Array.isArray(t) ? t : [])).catch(() => {}); }, [panel]);
 
   const unarchive = async (b: any) => {
-    try { await api.unarchiveBoard(b.id); setArchived((a) => a.filter((x) => x.id !== b.id)); toast(`已恢复「${b.name}」`, 'success'); }
-    catch (e) { toast(`恢复失败：${(e as Error).message}`, 'error'); }
+    try { await api.unarchiveBoard(b.id); setArchived((a) => a.filter((x) => x.id !== b.id)); toast(`${t('已恢复')}「${b.name}」`, 'success'); }
+    catch (e) { toast(`${t('恢复失败：')}${(e as Error).message}`, 'error'); }
   };
   const restore = async (t: any) => {
-    try { await api.restoreItems(t.board_id, [t.id]); setTrash((a) => a.filter((x) => x.id !== t.id)); toast(`已恢复「${t.name}」`, 'success'); }
-    catch (e) { toast(`恢复失败：${(e as Error).message}`, 'error'); }
+    try { await api.restoreItems(t.board_id, [t.id]); setTrash((a) => a.filter((x) => x.id !== t.id)); toast(`${t('已恢复')}「${t.name}」`, 'success'); }
+    catch (e) { toast(`${t('恢复失败：')}${(e as Error).message}`, 'error'); }
   };
 
   const menuItem = (key: Panel, icon: string, label: string) => (
@@ -276,7 +276,7 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
                   <span>Manday v0.1.0</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0f1f5' }}>
-                  <span style={{ color: '#a0a4b1' }}>AI 助手</span>
+                  <span style={{ color: '#a0a4b1' }}>{t('AI 助手')}</span>
                   <span>{t('已接入 WorkBuddy')}</span>
                 </div>
                 <div style={{ padding: '10px 0', fontSize: 12, color: '#a0a4b1' }}>

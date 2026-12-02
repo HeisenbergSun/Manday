@@ -82,22 +82,22 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
   return (
     <div style={{ padding: 20, background: '#fff', height: '100%', overflow: 'auto' }} data-workload-root>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="users" size={16} color="#4f6ef7" />Workload 工作量</b>
+        <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="users" size={16} color="#4f6ef7" />Workload {t('工作量')}</b>
         {peopleCols.length > 1 && (
           <select value={peopleCol?.id} onChange={(e) => setColId(e.target.value)}
             style={{ padding: '5px 8px', borderRadius: 7, border: '1px solid #e6e8ef', fontSize: 12 }}>
             {peopleCols.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
-        <span style={{ fontSize: 12, color: '#7a7f8c' }}>按「{peopleCol?.name ?? '—'}」列统计 · 总数 / 已完成 / 已逾期</span>
+        <span style={{ fontSize: 12, color: '#7a7f8c' }}>{t('按「')}{peopleCol?.name ?? ')—'}」{t('列统计')} · {t('总数')} / {t('已完成')} / {t('已逾期')}</span>
       </div>
-      {!peopleCol && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>这个 Board 还没有人员列——去表格视图添加一个「人员」列即可统计工作量</div>}
+      {!peopleCol && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('这个 Board 还没有人员列——去表格视图添加一个「人员」列即可统计工作量')}</div>}
       {peopleCol && stats.length === 0 && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('还没有条目分配人员')}</div>}
       {stats.map((s) => (
         <div key={s.name} style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 13, marginBottom: 4 }}>
             <b>{s.name}</b>
-            <span style={{ color: '#7a7f8c', fontSize: 12 }}>{s.total} 条 · {s.done} 完成{ s.overdue ? ` · ${s.overdue} 逾期` : ''}</span>
+            <span style={{ color: '#7a7f8c', fontSize: 12 }}>{s.total} {t('条')} · {s.done} {t('完成')}{ s.overdue ? ` · ${s.overdue} ${t('逾期')}` : ''}</span>
           </div>
           <div style={{ height: 18, background: '#f0f1f5', borderRadius: 9, overflow: 'hidden', position: 'relative' }}>
             <div style={{ width: `${(s.total / max) * 100}%`, height: '100%', background: '#4f6ef7', borderRadius: 9,
@@ -124,7 +124,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                 return cells.map((c) => (
                   <div key={c.key} data-heat-cell={c.key} data-heat-count={c.n}
                     onClick={() => setOpenDay(c.n > 0 ? { person: s.name, key: c.key } : null)}
-                    title={c.key === 'overdue' ? `逾期 ${c.n} 条` : `${c.key}：${c.n} 条`}
+                    title={c.key === 'overdue' ? `${t('逾期')} ${c.n} ${t('条')}` : `${c.key}：${c.n} ${t('条')}`}
                     style={{ width: 22, height: 22, borderRadius: 5, background: heatLevel(c.n), cursor: c.n > 0 ? 'pointer' : 'default',
                       fontSize: 10, color: c.n > 2 ? '#fff' : '#5a5f6c', display: 'flex', alignItems: 'center', justifyContent: 'center',
                       outline: openDay?.person === s.name && openDay?.key === c.key ? '2px solid #4f6ef7' : 'none' }}>
@@ -144,7 +144,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
           <div data-workload-day-panel style={{ marginTop: 20, padding: 14, background: '#f7f8fb', borderRadius: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <b style={{ fontSize: 13 }}>
-                {openDay.person} · {openDay.key === 'overdue' ? t('逾期') : `${openDay.key}`} · {list.length} 条
+                {openDay.person} · {openDay.key === 'overdue' ? t('逾期') : `${openDay.key}`} · {list.length} {t('条')}
               </b>
               <button onClick={() => setOpenDay(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 14 }}>✕</button>
             </div>

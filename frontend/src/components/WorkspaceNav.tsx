@@ -62,7 +62,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
         if (cur) await api.removeDashboardFromFolder(cur, dashboardId);
       }
       reload();
-    } catch (e) { alert(`操作失败：${(e as Error).message}`); }
+    } catch (e) { alert(`${t('操作失败：')}${(e as Error).message}`); }
   };
 
   const moveToFolder = async (boardId: string, folderId: string | null) => {
@@ -74,7 +74,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
       }
       setBoardMenu(null);
       reload();
-    } catch (e) { alert(`操作失败：${(e as Error).message}`); }
+    } catch (e) { alert(`${t('操作失败：')}${(e as Error).message}`); }
   };
 
   /** 工作区 board 拖拽排序：把 from 移到 to 的位置（本地乐观 + 后端持久化） */
@@ -149,37 +149,37 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
       if (dashboardId && f?.id) await api.addDashboardToFolder(f.id, dashboardId);
       reload();
       setPlusMenu(null); setBoardMenu(null); setDashMenu(null);
-    } catch (e) { alert(`新建分组失败：${(e as Error).message}`); }
+    } catch (e) { alert(`${t('新建分组失败：')}${(e as Error).message}`); }
   };
 
   const renameFolder = async (f: Folder) => {
     const name = prompt(t('重命名分组'), f.name);
     if (!name || !name.trim() || name.trim() === f.name) return;
     try { await api.renameFolder(f.id, name.trim()); reload(); }
-    catch (e) { alert(`重命名失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('重命名失败：')}${(e as Error).message}`); }
   };
 
   const deleteFolder = async (f: Folder) => {
-    if (!confirm(`删除分组「${f.name}」？分组内的 Board 会回到「未分组」，不会被删除。`)) return;
+    if (!confirm(`${t('删除分组')}「${f.name}」？${t('分组内的')} Board ${t('会回到')}「${t('未分组')}」，${t('不会被删除。')}`)) return;
     try { await api.deleteFolder(f.id); reload(); }
-    catch (e) { alert(`删除失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('删除失败：')}${(e as Error).message}`); }
   };
 
   // —— Board 级操作：复制 / 重命名 / 删除 ——
   const duplicateBoard = async (b: BoardItem) => {
     try { await api.duplicateBoard(b.id); setBoardMenu(null); reload(); }
-    catch (e) { alert(`复制失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('复制失败：')}${(e as Error).message}`); }
   };
   const renameBoard = async (b: BoardItem) => {
-    const name = prompt('重命名 Board', b.name);
+    const name = prompt(t('重命名 Board'), b.name);
     if (!name || !name.trim() || name.trim() === b.name) return;
     try { await api.renameBoard(b.id, name.trim()); setBoardMenu(null); reload(); }
-    catch (e) { alert(`重命名失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('重命名失败：')}${(e as Error).message}`); }
   };
   const deleteBoard = async (b: BoardItem) => {
-    if (!confirm(`删除 Board「${b.name}」？\n\n该看板及其所有条目、列、分组将被永久删除，无法恢复。`)) return;
+    if (!confirm(`${t('删除')} Board「${b.name}」？\n\n${t('该看板及其所有条目、列、分组将被永久删除，无法恢复。')}`)) return;
     try { await api.deleteBoard(b.id); setBoardMenu(null); reload(); }
-    catch (e) { alert(`删除失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('删除失败：')}${(e as Error).message}`); }
   };
 
   // —— Dashboard 级操作：复制 / 重命名 / 删除 ——
@@ -190,18 +190,18 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
   };
   const duplicateDash = async (d: DashItem) => {
     try { await api.duplicateDashboard(d.id); setDashMenu(null); reload(); }
-    catch (e) { alert(`复制失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('复制失败：')}${(e as Error).message}`); }
   };
   const renameDash = async (d: DashItem) => {
-    const name = prompt('重命名 Dashboard', d.name);
+    const name = prompt(t('重命名 Dashboard'), d.name);
     if (!name || !name.trim() || name.trim() === d.name) return;
     try { await api.renameDashboard(d.id, name.trim()); setDashMenu(null); reload(); }
-    catch (e) { alert(`重命名失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('重命名失败：')}${(e as Error).message}`); }
   };
   const deleteDash = async (d: DashItem) => {
-    if (!confirm(`删除 Dashboard「${d.name}」？该仪表盘及其图表将被永久删除。`)) return;
+    if (!confirm(`${t('删除')} Dashboard「${d.name}」？${t('该仪表盘及其图表将被永久删除。')}`)) return;
     try { await api.deleteDashboard(d.id); setDashMenu(null); reload(); }
-    catch (e) { alert(`删除失败：${(e as Error).message}`); }
+    catch (e) { alert(`${t('删除失败：')}${(e as Error).message}`); }
   };
 
   const openBoardMenu = (b: BoardItem, e: React.MouseEvent) => {

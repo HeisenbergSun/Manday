@@ -96,7 +96,7 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
           <div style={{ marginTop: 16 }}>
             <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t('粘贴 JWT token')}
               style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12 }} />
-            <button onClick={() => { if (manual.trim()) { api.loginWithToken(manual.trim()); onLogin({ id: localStorage.getItem('userId') ?? '', name: 'Token 用户', email: '' }); } }}
+            <button onClick={() => { if (manual.trim()) { api.loginWithToken(manual.trim()); onLogin({ id: localStorage.getItem('userId') ?? '', name: t('Token 用户'), email: '' }); } }}
               style={{ marginTop: 8, width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>
               {t('用 token 登录')}
             </button>
@@ -275,8 +275,8 @@ export function App() {
             onNewDashboard={() => {
               const name = prompt('Dashboard 名称');
               if (!name || !name.trim()) return;
-              const team = confirm('设为团队共享 Dashboard？\n\n点「确定」= 团队共享（部门成员可见可编辑）\n点「取消」= 仅个人');
-              api.createDashboard(name.trim(), team ? 'team' : 'personal').then((d: any) => { setActiveDashboardId(d.id); setWorkspaceDashboard(false); setActiveBoard(null); }).catch((e) => alert(`创建失败：${(e as Error).message}`));
+              const team = confirm(t('设为团队共享 Dashboard？\n\n点「确定」= 团队共享（部门成员可见可编辑）\n点「取消」= 仅个人'));
+              api.createDashboard(name.trim(), team ? 'team' : 'personal').then((d: any) => { setActiveDashboardId(d.id); setWorkspaceDashboard(false); setActiveBoard(null); }).catch((e) => alert(`${t('创建失败：')}${(e as Error).message}`));
             }}
             onNewBoard={() => setNewBoardOpen(true)} />
         </div>
@@ -345,7 +345,7 @@ export function App() {
           onCreated={async (boardId) => {
             // 实例化后刷新导航并打开新 Board（简化：直接加载）
             const d = await api.getBoard(boardId).catch(() => null);
-            if (d) { setBoard(d.items, d.columns, (d as any).groups, d.myRole); setActiveBoard({ id: boardId, name: '新 Board' }); }
+            if (d) { setBoard(d.items, d.columns, (d as any).groups, d.myRole); setActiveBoard({ id: boardId, name: t('新 Board') }); }
           }} />
       )}
     </div>

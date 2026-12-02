@@ -28,8 +28,8 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
     try {
       reader = await aiChatStream(boardId, q);
     } catch (e) {
-      setErr(`AI 请求失败：${(e as Error).message}`);
-      setMsgs((m) => [...m, { role: 'ai', content: `请求失败：${(e as Error).message}` }]);
+      setErr(`AI ${t('请求失败：')}${(e as Error).message}`);
+      setMsgs((m) => [...m, { role: 'ai', content: `${t('请求失败：')}${(e as Error).message}` }]);
       setBusy(false);
       return;
     }
@@ -44,7 +44,7 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
         const last = n[n.length - 1];
         n[n.length - 1] = {
           role: 'ai',
-          content: full + (confirm ? '\n（写操作需要你确认）' : ''),
+          content: full + (confirm ? '\n' + t('（写操作需要你确认）') : ''),
           confirm: confirm ?? last.confirm,
         };
         return n;
@@ -90,7 +90,7 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
       // 刷新当前看板（写入已落库）
       window.dispatchEvent(new Event('manday:refresh-board'));
     } catch (e) {
-      setMsgs((m) => { const n = [...m]; n[mi] = { ...n[mi], content: (n[mi].content ?? '') + `\n⚠️ 执行失败：${(e as Error).message}` }; return n; });
+      setMsgs((m) => { const n = [...m]; n[mi] = { ...n[mi], content: (n[mi].content ?? '') + `\n⚠️ ${t('执行失败：')}${(e as Error).message}` }; return n; });
     }
   }
 
@@ -102,8 +102,8 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
       <header style={{ padding: '12px 16px', borderBottom: '1px solid #e6e8ef', display: 'flex', gap: 10, alignItems: 'center' }}>
         <div style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg,#4f6ef7,#9d3dd7)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="sparkle" size={16} color="#fff" strokeWidth={2.2} /></div>
         <div>
-          <div style={{ fontSize: 14, fontWeight: 700 }}>AI 助手 · WorkBuddy</div>
-          <div style={{ fontSize: 11, color: '#7a7f8c' }}>可读取看板数据回答逾期 / 负荷等问题</div>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{t('AI 助手')} · WorkBuddy</div>
+          <div style={{ fontSize: 11, color: '#7a7f8c' }}>{t('可读取看板数据回答逾期 / 负荷等问题')}</div>
         </div>
       </header>
 
@@ -118,7 +118,7 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
             {m.content}
             {m.confirm && !m.applied && (
               <div style={{ border: '1px solid #e6e8ef', borderRadius: 10, padding: 10, marginTop: 8, background: '#fff', fontSize: 12 }}>
-                <b>✍️ 待确认：{m.confirm.tool}</b>
+                <b>✍️ {t('待确认')}：{m.confirm.tool}</b>
                 <div style={{ color: '#7a7f8c', marginTop: 4 }}>{m.confirm.summary}</div>
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 8 }}>
                   <button onClick={() => setMsgs((n) => { const x = [...n]; x[i] = { ...x[i], applied: false, confirm: undefined }; return x; })}
@@ -128,10 +128,10 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
                 </div>
               </div>
             )}
-            {m.applied && <div style={{ color: '#00c875', fontWeight: 600, fontSize: 12, marginTop: 6 }}>✓ 已执行（source: ai，可在审计日志追溯并撤销）</div>}
+            {m.applied && <div style={{ color: '#00c875', fontWeight: 600, fontSize: 12, marginTop: 6 }}>✓ {t('已执行')}（source: ai，{t('可在审计日志追溯并撤销')}）</div>}
           </div>
         ))}
-        {busy && <div style={{ alignSelf: 'flex-start', color: '#7a7f8c', fontSize: 13 }}>AI 正在查询…</div>}
+        {busy && <div style={{ alignSelf: 'flex-start', color: '#7a7f8c', fontSize: 13 }}>{t('AI 正在查询…')}</div>}
       </div>
 
       <div style={{ padding: 12, borderTop: '1px solid #e6e8ef' }}>

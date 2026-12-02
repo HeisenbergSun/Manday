@@ -8,10 +8,10 @@ import { api } from '../api';
 import { t } from '../i18n';
 
 const USE_CASES: { key: string; label: string; tpl: string; boardName: string }[] = [
-  { key: 'project', label: '项目管理 / 任务跟踪', tpl: 'project', boardName: t('我的第一个项目') },
+  { key: 'project', label: t('项目管理 / 任务跟踪'), tpl: 'project', boardName: t('我的第一个项目') },
   { key: 'product', label: t('产品需求管理'), tpl: 'backlog', boardName: t('需求池') },
-  { key: 'ops', label: '运营 / 市场活动', tpl: 'campaign', boardName: t('市场活动') },
-  { key: 'hiring', label: '招聘 / HR 流程', tpl: 'hiring', boardName: t('招聘管线') },
+  { key: 'ops', label: t('运营 / 市场活动'), tpl: 'campaign', boardName: t('市场活动') },
+  { key: 'hiring', label: t('招聘 / HR 流程'), tpl: 'hiring', boardName: t('招聘管线') },
 ];
 
 export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (boardId: string) => void }) {
@@ -28,7 +28,7 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
     try {
       const r: any = await api.instantiateTemplate(uc.tpl, uc.boardName, true);
       const boardId = r?.boardId ?? r?.id;
-      if (!boardId) throw new Error('创建未返回 Board ID');
+      if (!boardId) throw new Error(t('创建未返回 Board ID'));
       localStorage.setItem('manday_onboarded_' + userId, '1');
       onDone(boardId);
     } catch (e) { setErr((e as Error).message); }
@@ -45,14 +45,14 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,30,70,.45)', zIndex: 200,
       display: 'flex', alignItems: 'center', justifyContent: 'center' }} data-onboarding="1">
       <div style={{ width: 520, background: '#fff', borderRadius: 16, padding: 28, boxShadow: '0 20px 60px rgba(0,0,0,.25)' }}>
-        <div style={{ fontSize: 11, color: '#a0a4b1', marginBottom: 6 }}>第 {step + 1} / 3 步</div>
+        <div style={{ fontSize: 11, color: '#a0a4b1', marginBottom: 6 }}>{t('第')}{step + 1} / 3 {t('步')}</div>
         {step === 0 && (
           <>
-            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>欢迎来到 Manday</div>
-            <div style={{ fontSize: 13, color: '#7a7f8c', marginBottom: 18 }}>3 个问题帮你搭好第一个看板（约 30 秒）</div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{t('欢迎来到 Manday')}</div>
+            <div style={{ fontSize: 13, color: '#7a7f8c', marginBottom: 18 }}>{t('3 个问题帮你搭好第一个看板（约 30 秒）')}</div>
             <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{t('你们团队大概多少人？')}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {['1-10 人', '11-50 人', '51-200 人'].map((s) => (
+              {[t('1-10 人'), t('11-50 人'), t('51-200 人')].map((s) => (
                 <span key={s} style={chip(teamSize === s)} onClick={() => { setTeamSize(s); setStep(1); }}>{s}</span>
               ))}
             </div>
@@ -60,7 +60,7 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
         )}
         {step === 1 && (
           <>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>团队规模：{teamSize}。你们主要用它做什么？</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{t('团队规模：')}{teamSize}。{t('你们主要用它做什么？')}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {USE_CASES.map((u) => (
                 <span key={u.key} style={chip(pick === u.key)} onClick={() => setPick(u.key)}>{u.label}</span>
@@ -79,7 +79,7 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
             <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{t('为你选好了模板')}</div>
             <div style={{ background: '#f6f7fb', borderRadius: 10, padding: 14, margin: '10px 0 16px', fontSize: 13, lineHeight: 1.8 }}>
               <b>{USE_CASES.find((u) => u.key === pick)?.boardName}</b>（{USE_CASES.find((u) => u.key === pick)?.label}）<br />
-              <span style={{ color: '#7a7f8c' }}>内置列结构 + 分组 + 5 条示例条目——进来看一眼就懂怎么用</span>
+              <span style={{ color: '#7a7f8c' }}>{t('内置列结构 + 分组 + 5 条示例条目——进来看一眼就懂怎么用')}</span>
             </div>
             {err && <div style={{ background: '#fff1f0', color: '#e2445c', borderRadius: 8, padding: '8px 12px', fontSize: 12, marginBottom: 10 }}>{err}</div>}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

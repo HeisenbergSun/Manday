@@ -28,8 +28,8 @@ const fmtNum = (v: any, decimals?: number | '') => {
   return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 };
 const WIDGET_TYPES: { type: string; label: string; icon: string; desc: string }[] = [
-  { type: 'number', label: t('数字卡'), icon: 'number', desc: '多 Board 多指标聚合' },
-  { type: 'bar', label: t('柱状图'), icon: 'chart', desc: '跨 Board 分组统计' },
+  { type: 'number', label: t('数字卡'), icon: 'number', desc: t('多 Board 多指标聚合') },
+  { type: 'bar', label: t('柱状图'), icon: 'chart', desc: t('跨 Board 分组统计') },
   { type: 'pie', label: t('饼图'), icon: 'pie', desc: t('分组占比') },
   { type: 'line', label: t('折线图'), icon: 'line', desc: t('按日期趋势') },
   { type: 'area', label: t('面积图'), icon: 'line', desc: t('按日期趋势（填充）') },
@@ -237,7 +237,7 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
     <div data-widget={widget.type} style={{ height: '100%', boxSizing: 'border-box', background: '#fff', borderRadius: 12, border: '1px solid #e6e8ef', boxShadow: '0 1px 3px rgba(20,30,70,.06), 0 1px 2px rgba(20,30,70,.04)', padding: 14, display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 0, overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <b style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</b>
-        <span style={{ fontSize: 11, color: '#a0a4b1', whiteSpace: 'nowrap' }}>{boardIds.length ? `${boardIds.length} 板` : ''}</span>
+        <span style={{ fontSize: 11, color: '#a0a4b1', whiteSpace: 'nowrap' }}>{boardIds.length ? `${boardIds.length} ${t('板')}` : ''}</span>
         <span onClick={onEdit} title={t('编辑')} data-widget-edit style={{ cursor: 'pointer', color: '#4f6ef7', display: 'inline-flex' }}><Icon name="pencil" size={14} /></span>
         {onDuplicate && <span onClick={onDuplicate} title={t('复制')} data-widget-dup style={{ cursor: 'pointer', color: '#7a7f8c', display: 'inline-flex' }}><Icon name="copy" size={14} /></span>}
         <span onClick={onDelete} title={t('删除')} style={{ cursor: 'pointer', color: '#e2445c', fontSize: 13 }}>✕</span>
@@ -281,7 +281,7 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
         {data && widget.type === 'rank' && (
           <div>{data.map((r: any, i: number) => (
             <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 4 }}>
-              <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} 条</span>
+              <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} {t('条')}</span>
             </div>
           ))}</div>
         )}
@@ -352,8 +352,8 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
   };
 
   const saveWidget = async (type: string, title: string, config: any) => {
-    if (editing === 'new') await api.addWidget(dashboardId, { type, title, config }).catch((e) => alert(`添加失败：${(e as Error).message}`));
-    else if (editing && typeof editing === 'object') await api.updateWidget(dashboardId, editing.id, { type, title, config }).catch((e) => alert(`保存失败：${(e as Error).message}`));
+    if (editing === 'new') await api.addWidget(dashboardId, { type, title, config }).catch((e) => alert(`${t('添加失败：')}${(e as Error).message}`));
+    else if (editing && typeof editing === 'object') await api.updateWidget(dashboardId, editing.id, { type, title, config }).catch((e) => alert(`${t('保存失败：')}${(e as Error).message}`));
     setEditing(null); load();
   };
 
@@ -419,19 +419,19 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
             <Icon name="pencil" size={13} color="#a0a4b1" />
           </b>
         )}
-        <span style={{ fontSize: 12, color: '#7a7f8c' }}>{dash?.widgets.length ?? 0} 个图表 · 拖拽排序 · 右下角调整大小</span>
+        <span style={{ fontSize: 12, color: '#7a7f8c' }}>{dash?.widgets.length ?? 0} {t('个图表 · 拖拽排序 · 右下角调整大小')}</span>
         <button data-add-widget onClick={() => setEditing('new')}
           style={{ marginLeft: 'auto', padding: '8px 16px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
-          ＋ 添加图表
+          {t('＋ 添加图表')}
         </button>
       </div>
       {err && <div style={{ color: '#e2445c', fontSize: 12, marginBottom: 10 }}>{err}</div>}
       {dash?.widgets.length === 0 && (
         <div style={{ padding: 60, textAlign: 'center', color: '#7a7f8c', fontSize: 14 }}>
-          还没有图表——点「＋ 添加图表」手动搭建，或
+          {t('还没有图表——点「＋ 添加图表」手动搭建，或')}
           <button data-template-trigger onClick={() => setTemplateOpen(true)}
             style={{ border: 'none', background: 'none', color: '#4f6ef7', cursor: 'pointer', fontSize: 14, fontWeight: 600, textDecoration: 'underline' }}>
-            从模板快速创建
+            {t('从模板快速创建')}
           </button>
         </div>
       )}
@@ -490,21 +490,21 @@ function TemplateModal({ boards, onClose, onCreate }: {
           <b style={{ fontSize: 15 }}>{t('从模板创建')}</b>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
         </div>
-        <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 6 }}>数据源 Board（模板图表将绑定到这个 Board）</div>
+        <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 6 }}>{t('数据源 Board（模板图表将绑定到这个 Board）')}</div>
         <select value={boardId} onChange={(e) => setBoardId(e.target.value)}
           style={{ width: '100%', padding: '9px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13, marginBottom: 16 }}>
-          <option value="">选择 Board…</option>
+          <option value="">{t('选择 Board…')}</option>
           {boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
-        {TEMPLATES.map((t) => (
-          <div key={t.name} data-template={t.name} onClick={() => { if (boardId) onCreate(t, boardId); }}
+        {TEMPLATES.map((tpl) => (
+          <div key={tpl.name} data-template={tpl.name} onClick={() => { if (boardId) onCreate(tpl, boardId); }}
             style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, border: '1px solid #e6e8ef', borderRadius: 10, cursor: boardId ? 'pointer' : 'not-allowed', marginBottom: 10, opacity: boardId ? 1 : 0.55 }}>
-            <Icon name={t.icon} size={22} color="#4f6ef7" />
+            <Icon name={tpl.icon} size={22} color="#4f6ef7" />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>{t.name}</div>
-              <div style={{ fontSize: 12, color: '#7a7f8c' }}>{t.desc}</div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{tpl.name}</div>
+              <div style={{ fontSize: 12, color: '#7a7f8c' }}>{tpl.desc}</div>
             </div>
-            <span style={{ color: '#4f6ef7', fontSize: 13 }}>创建 →</span>
+            <span style={{ color: '#4f6ef7', fontSize: 13 }}>{t('创建 →')}</span>
           </div>
         ))}
       </div>
@@ -549,7 +549,7 @@ function PreviewPane({ type, data, loading, error, decimals, theme }: { type: st
   ))}</div>;
   if (type === 'rank') return <div>{arr(data).map((r: any, i: number) => (
     <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 3 }}>
-      <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} 条</span>
+      <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} {t('条')}</span>
     </div>
   ))}</div>;
   if (type === 'activity') return <div>{arr(data).map((a: any, i: number) => (
@@ -674,7 +674,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
 
         {field(t('标题'), <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('可选')} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />)}
 
-        {needsBoard && field('数据源 Board（可多选，跨 Board 按同名列聚合）', (
+        {needsBoard && field(t('数据源 Board（可多选，跨 Board 按同名列聚合）'), (
           <div style={{ maxHeight: 150, overflow: 'auto', border: '1px solid #e6e8ef', borderRadius: 8, padding: 6 }}>
             {boards.map((b) => (
               <label key={b.id} data-board-option={b.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', fontSize: 13, cursor: 'pointer', borderRadius: 6 }}>
@@ -682,7 +682,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
                 <span>{b.name}</span>
               </label>
             ))}
-            {boards.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12, padding: 6 }}>暂无 Board</span>}
+            {boards.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12, padding: 6 }}>{t('暂无 Board')}</span>}
           </div>
         ))}
 
@@ -705,12 +705,12 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
 
         {type === 'bar' && (
           <>
-            {field(t('分组列'), select(groupBy, setGroupBy, colNames.cat, '分组列（状态/多选/人员等）'))}
+            {field(t('分组列'), select(groupBy, setGroupBy, colNames.cat, t('分组列（状态/多选/人员等）')))}
             <div style={{ display: 'flex', gap: 8 }}>
               <div style={{ flex: 1 }}>{field(t('指标'), select(metric as string, (s) => setMetric(s as any), ['count', 'sum'], t('指标')))}</div>
               {metric === 'sum' && <div style={{ flex: 1 }}>{field(t('数值列'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}</div>}
             </div>
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
+            {field(t('显示条数（Top N）'), select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 
@@ -721,7 +721,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
               <div style={{ flex: 1 }}>{field(t('指标'), select(metric, (s) => setMetric(s as any), ['count', 'sum'], t('指标')))}</div>
               {metric === 'sum' && <div style={{ flex: 1 }}>{field(t('数值列'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}</div>}
             </div>
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
+            {field(t('显示条数（Top N）'), select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 
@@ -739,7 +739,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
           <>
             {field(t('分组列（柱）'), select(groupBy, setGroupBy, colNames.cat, t('分组列')))}
             {field(t('数值列（线）'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
+            {field(t('显示条数（Top N）'), select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 

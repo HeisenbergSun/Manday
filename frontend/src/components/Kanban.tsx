@@ -161,11 +161,11 @@ function BucketColumn({ id, name, color, items, wipLimit, collapsed, onToggle, o
           style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, color: '#7a7f8c', padding: 0, lineHeight: 1 }}>◀</button>
       </div>
       {overWip && (
-        <div style={{ fontSize: 10, color: '#e2445c', marginBottom: 6, fontWeight: 600 }}>超出 WIP 限制</div>
+        <div style={{ fontSize: 10, color: '#e2445c', marginBottom: 6, fontWeight: 600 }}>{t('超出 WIP 限制')}</div>
       )}
       {items.length === 0 ? (
         <div style={{ textAlign: 'center', color: '#a0a4b1', fontSize: 12, padding: '20px 0', border: '2px dashed #d5d9e3', borderRadius: 8 }}>
-          拖拽条目到此处
+          {t('拖拽条目到此处')}
         </div>
       ) : (
         items.map((i) => <Card key={i.id} itemId={i.id} onOpenItem={onOpenItem} />)
@@ -293,7 +293,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
     const targetBucket = buckets.find((b) => b.id === target);
     if (targetBucket && wipLimits[target]) {
       if (targetBucket.items.length >= wipLimits[target]) {
-        setToast(`「${targetBucket.name}」已满（WIP ${wipLimits[target]}），无法拖入`);
+        setToast(`「${targetBucket.name}」${t('已满（')}WIP ${wipLimits[target]}），${t('无法拖入')}`);
         setTimeout(() => setToast(''), 2500);
         return;
       }
@@ -323,7 +323,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
     try {
       const r: any = await api.updateCell(itemId, colId, targetVal, item.version);
       if (r?.version) store.patchItem(itemId, { version: r.version } as any);
-      setToast(`已移动到「${target === '__empty__' ? t('无值') : target}」`);
+      setToast(`${t('已移动到')}「${target === '__empty__' ? t('无值') : target}」`);
       setTimeout(() => setToast(''), 1800);
     } catch {
       store.patchItem(itemId, { values: { ...(item as any).values, [colId]: prev } } as any);
@@ -352,20 +352,20 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         <button data-kanban-mode="group" onClick={() => switchMode('group')}
           style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
             background: mode === 'group' ? '#eef1fe' : '#fff', color: mode === 'group' ? '#4f6ef7' : '#7a7f8c', cursor: 'pointer' }}>
-          按分组
+          {t('按分组')}
         </button>
         {statusCol && (
           <button data-kanban-mode="status" onClick={() => switchMode('status')}
             style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
               background: mode === 'status' ? '#eef1fe' : '#fff', color: mode === 'status' ? '#4f6ef7' : '#7a7f8c', cursor: 'pointer' }}>
-            按状态（{statusCol.name}）
+            {t('按状态（')}{statusCol.name}）
           </button>
         )}
         {statusCols.length > 1 && (
           <select data-kanban-status-col value={statusCol?.id ?? ''} onChange={(e) => switchStatusCol(e.target.value)}
             title={t('绑定「按状态」使用的状态列')}
             style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12, color: '#4f6ef7', background: '#fff', cursor: 'pointer' }}>
-            {statusCols.map((c: any) => <option key={c.id} value={c.id}>状态列：{c.name}</option>)}
+            {statusCols.map((c: any) => <option key={c.id} value={c.id}>{t('状态列：')}{c.name}</option>)}
           </select>
         )}
         {groupableCols.length > 0 && (
@@ -378,7 +378,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         )}
         {toast && <span style={{ fontSize: 12, color: '#4f6ef7' }}>{toast}</span>}
         <span style={{ fontSize: 11, color: '#7a7f8c', marginLeft: 'auto' }}>
-          共 {buckets.reduce((s, b) => s + b.items.length, 0)} 条目 · 拖拽卡片切换列 · 点击 ◀ 折叠列
+          {t('共')}{buckets.reduce((s, b) => s + b.items.length, 0)} {t('条目')} · {t('拖拽卡片切换列')} · {t('点击 ◀ 折叠列')}
         </span>
       </div>
       <DndContext onDragEnd={onDragEnd}>
