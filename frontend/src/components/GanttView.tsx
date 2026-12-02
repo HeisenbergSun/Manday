@@ -10,6 +10,7 @@ import { Icon } from './Icons';
 import { isItemDone } from '../theme';
 import { useCompanyUsers, personNames, membersOf } from '../people';
 import { fmtLocal, parseLocal, startOfDay } from '../dateUtils';
+import { t } from '../i18n';
 
 const DAY = 24 * 3600 * 1000;
 const ROW_H = 32;
@@ -202,7 +203,7 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
       window.addEventListener('mouseup', onUp);
     };
     return (
-      <div title={`${r.name}（拖动平移 · 边缘拉伸改日期）${blocked ? ' · 前置任务未完成，阻塞中' : ''}`}
+      <div title={`${r.name}（拖动平移 · 边缘拉伸改日期）${blocked ? t(' · 前置任务未完成，阻塞中') : ''}`}
         data-gantt-bar={r.id}
         data-gantt-blocked={blocked ? '1' : undefined}
         style={{ position: 'absolute', top: 6, left, width, height: 20, borderRadius: 6,
@@ -213,7 +214,7 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
           opacity: dOff ? 0.85 : 1, boxShadow: dOff ? '0 2px 8px rgba(79,110,247,.35)' : undefined }}
         onMouseDown={onBarMouseDown('move')}
         onClick={(e) => { e.stopPropagation(); if (!dragging) onOpenItem?.(r.id); }}>
-        {r.name}{blocked ? ' · ⤴ 阻塞中' : r.done ? ' · 已完成' : r.overdue ? ' · 已逾期' : ''}
+        {r.name}{blocked ? ' · ⤴ 阻塞中' : r.done ? t(' · 已完成') : r.overdue ? t(' · 已逾期') : ''}
         {/* 左右拉伸手柄 */}
         <span onMouseDown={(e) => { e.stopPropagation(); onBarMouseDown('start')(e); }} data-gantt-edge="start"
           style={{ position: 'absolute', left: 0, top: 0, width: 7, height: '100%', cursor: 'ew-resize' }} />
@@ -299,14 +300,14 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
       const it = (Object.values(items) as any[]).find((x) => x.id === r.id);
       if (it?.group_id === g.id) groupedIds.add(r.id);
     }
-    pushGroup('未分组', '__ungrouped', rowsWithDeps.filter((r) => !groupedIds.has(r.id)));
+    pushGroup(t('未分组'), '__ungrouped', rowsWithDeps.filter((r) => !groupedIds.has(r.id)));
     return out;
   }, [rowsWithDeps, groups, collapsed, items]);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px' }}>
-        <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="gantt" size={16} color="#4f6ef7" />甘特视图</b>
+        <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="gantt" size={16} color="#4f6ef7" />{t('甘特视图')}</b>
         <span style={{ fontSize: 12, color: '#7a7f8c' }}>
           按「{startCol?.name ?? '—'}」{endCol ? `～「${endCol.name}」` : ''}列展示 · {rows.length} 条 · 红色已逾期 · 灰色已完成 · 黄色虚线⤴被前置阻塞 · 拖条平移/边缘拉伸改日期
         </span>
@@ -314,7 +315,7 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
       </div>
       {/* 周刻度表头 */}
       <div style={{ display: 'flex', borderBottom: '1px solid #e6e8ef' }}>
-        <div style={{ width: LABEL_W, flexShrink: 0, padding: '4px 10px', fontSize: 11, color: '#7a7f8c', fontWeight: 600 }}>条目</div>
+        <div style={{ width: LABEL_W, flexShrink: 0, padding: '4px 10px', fontSize: 11, color: '#7a7f8c', fontWeight: 600 }}>{t('条目')}</div>
         <div style={{ position: 'relative', width: timelineWidth, height: 26, overflow: 'hidden' }}>
           {weekTicks.map((t, i) => (
             <div key={i} style={{ position: 'absolute', left: t.left, top: 4, fontSize: 11, color: '#7a7f8c',
@@ -328,7 +329,7 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
           height: Math.max((displayIds.length + groups.length + 2) * ROW_H, 160), background: '#ffb224', opacity: 0.6, zIndex: 5, pointerEvents: 'none' }} />
         {!startCol ? (
           <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能以甘特图展示时间安排</div>
-        ) : body.length ? body : <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>还没有条目设置了日期</div>}
+        ) : body.length ? body : <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('还没有条目设置了日期')}</div>}
         {startCol && arrows.length > 0 && (
           <svg data-gantt-dep-arrows width={timelineWidth} height={displayIds.length * ROW_H + 40}
             style={{ position: 'absolute', left: LABEL_W, top: 0, pointerEvents: 'none', zIndex: 4, overflow: 'visible' }}>

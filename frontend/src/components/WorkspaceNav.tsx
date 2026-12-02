@@ -153,7 +153,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
   };
 
   const renameFolder = async (f: Folder) => {
-    const name = prompt('重命名分组', f.name);
+    const name = prompt(t('重命名分组'), f.name);
     if (!name || !name.trim() || name.trim() === f.name) return;
     try { await api.renameFolder(f.id, name.trim()); reload(); }
     catch (e) { alert(`重命名失败：${(e as Error).message}`); }
@@ -306,7 +306,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
                 {!collapsed && (
                   <>
                     <span onClick={(e) => { e.stopPropagation(); renameFolder(f); }} title={t('重命名')}
-                      style={{ color: '#a0a4b1', fontSize: 11, padding: '0 3px' }}>✎</span>
+                      style={{ color: '#a0a4b1', fontSize: 11, padding: '0 3px' }}>{t('✎')}</span>
                     <span onClick={(e) => { e.stopPropagation(); deleteFolder(f); }} title={t('删除分组')}
                       style={{ color: '#a0a4b1', fontSize: 11, padding: '0 3px' }}>✕</span>
                   </>
@@ -357,7 +357,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
             {folders.map((f) => (
               <div key={f.id} data-board-menu-folder={f.name} onClick={() => moveToFolder(b.id, f.id)}
                 style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>
-                {folderOf(b.id) === f.id ? '✓ ' : ''}{f.name}
+                {folderOf(b.id) === f.id ? t('✓ ') : ''}{f.name}
               </div>
             ))}
             {folderOf(b.id) && (
@@ -390,7 +390,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
             {folders.map((f) => (
               <div key={f.id} data-dash-menu-folder={f.name} onClick={() => { moveDashToFolder(d.id, f.id); setDashMenu(null); }}
                 style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>
-                {dashFolderOf(d.id) === f.id ? '✓ ' : ''}{f.name}
+                {dashFolderOf(d.id) === f.id ? t('✓ ') : ''}{f.name}
               </div>
             ))}
             {dashFolderOf(d.id) && (

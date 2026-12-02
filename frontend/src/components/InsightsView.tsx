@@ -5,12 +5,13 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { DashboardEditor } from './DashboardEditor';
+import { t } from '../i18n';
 
 const DEFAULT_WIDGETS: { type: string; title: string; config: any }[] = [
-  { type: 'pie', title: '状态分布', config: { groupBy: '状态' } },
-  { type: 'rank', title: '成员负载', config: {} },
-  { type: 'bar', title: '状态计数', config: { groupBy: '状态', metric: 'count' } },
-  { type: 'battery', title: '完成进度', config: {} },
+  { type: 'pie', title: t('状态分布'), config: { groupBy: t('状态') } },
+  { type: 'rank', title: t('成员负载'), config: {} },
+  { type: 'bar', title: t('状态计数'), config: { groupBy: t('状态'), metric: 'count' } },
+  { type: 'battery', title: t('完成进度'), config: {} },
 ];
 
 export function InsightsView({ boardId, onOpenItem, onBack }: { boardId: string; onOpenItem?: (itemId: string) => void; onBack?: () => void }) {
@@ -37,7 +38,7 @@ export function InsightsView({ boardId, onOpenItem, onBack }: { boardId: string;
   }, [boardId]);
 
   if (!dashId) {
-    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>加载分析…</div>;
+    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('加载分析…')}</div>;
   }
   return <DashboardEditor dashboardId={dashId} onBack={onBack ?? (() => {})} onOpenItem={onOpenItem} />;
 }

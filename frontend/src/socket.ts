@@ -3,6 +3,7 @@
  */
 import { io } from 'socket.io-client';
 import { useItems } from './store';
+import { t } from './i18n';
 
 export const socket = io('/', { auth: { userId: localStorage.getItem('userId') }, withCredentials: true });
 
@@ -33,7 +34,7 @@ export function joinBoard(boardId: string) {
   socket.on('notification', (n: { type: string; payload: unknown }) => {
     window.dispatchEvent(new CustomEvent('manday:notification', { detail: n }));
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Manday', { body: n.type === 'mention' ? '有人 @ 了你' : '你有新通知' });
+      new Notification('Manday', { body: n.type === 'mention' ? t('有人 @ 了你') : t('你有新通知') });
     }
   });
 }

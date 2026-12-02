@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { t } from '../i18n';
 
 type Tab = 'info' | 'updates' | 'subitems' | 'history';
 
@@ -26,16 +27,16 @@ function MentionText({ body, mentions }: { body: string; mentions: { id: string;
 /** 审计 action → 中文句子片段（五段式历史的“改了什么”段） */
 function historyActionText(h: any): string {
   const map: Record<string, string> = {
-    'cell.update': '修改了单元格', 'cell.create': '填写了单元格',
-    'item.create': '创建了条目', 'item.rename': '重命名了条目',
-    'item.delete': '删除了条目', 'item.restore': '恢复了条目',
-    'column.create': '添加了列', 'column.rename': '重命名了列',
-    'subitem.create': '添加了子任务', 'subitem.done': '勾选了子任务',
+    'cell.update': t('修改了单元格'), 'cell.create': t('填写了单元格'),
+    'item.create': t('创建了条目'), 'item.rename': t('重命名了条目'),
+    'item.delete': t('删除了条目'), 'item.restore': t('恢复了条目'),
+    'column.create': t('添加了列'), 'column.rename': t('重命名了列'),
+    'subitem.create': t('添加了子任务'), 'subitem.done': t('勾选了子任务'),
   };
   const a = String(h.action ?? '');
   if (map[a]) return map[a];
-  if (a.includes('cell')) return `更新了 ${h.field ?? '字段'}`;
-  return a || '有变更';
+  if (a.includes('cell')) return `更新了 ${h.field ?? t('字段')}`;
+  return a || t('有变更');
 }
 
 export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () => void }) {
@@ -144,7 +145,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
     }
   }
 
-  const authorName = (u: any) => u?.author?.name ?? u?.author_name ?? '成员';
+  const authorName = (u: any) => u?.author?.name ?? u?.author_name ?? t('成员');
 
   /** 新建子任务 */
   async function addSubitem() {
@@ -194,15 +195,15 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
     <aside data-item-detail="1" style={{ width: 420, background: '#fff', borderLeft: '1px solid #e6e8ef', display: 'flex', flexDirection: 'column' }}>
       <header style={{ padding: '12px 16px', borderBottom: '1px solid #e6e8ef' }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {(['info', 'updates', 'subitems', 'history'] as Tab[]).map((t) => (
-            <button key={t} onClick={() => setTab(t)} style={{
+          {(['info', 'updates', 'subitems', 'history'] as Tab[]).map((tabKey) => (
+            <button key={tabKey} onClick={() => setTab(tabKey)} style={{
               padding: '5px 12px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 13,
-              background: tab === t ? '#eef1fe' : 'transparent', color: tab === t ? '#4f6ef7' : '#7a7f8c',
+              background: tab === tabKey ? '#eef1fe' : 'transparent', color: tab === tabKey ? '#4f6ef7' : '#7a7f8c',
             }}>
-              {{ info: '信息', updates: '动态', subitems: '子任务', history: '历史' }[t]}
+              {{ info: t('信息'), updates: t('动态'), subitems: t('子任务'), history: t('历史') }[tabKey]}
             </button>
           ))}
-          <button onClick={onClose} title="关闭" style={{
+          <button onClick={onClose} title={t('关闭')} style={{
             marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer',
             color: '#7a7f8c', fontSize: 16, lineHeight: 1 }}>✕</button>
         </div>
@@ -216,16 +217,16 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
 
         {tab === 'info' && (
           <div data-item-info="1">
-            <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 4 }}>条目名称</div>
+            <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 4 }}>{t('条目名称')}</div>
             {nameEditing ? (
               <input data-item-name-input autoFocus value={nameDraft} onChange={(e) => setNameDraft(e.target.value)}
                 onBlur={saveName} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setNameEditing(false); }}
                 style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #4f6ef7', fontSize: 14, fontWeight: 600, outline: 'none', marginBottom: 14, boxSizing: 'border-box' }} />
             ) : (
-              <div data-item-name onClick={() => setNameEditing(true)} title="点击重命名"
+              <div data-item-name onClick={() => setNameEditing(true)} title={t('点击重命名')}
                 style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 14, fontWeight: 600, cursor: 'text', marginBottom: 14 }}>
-                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item?.name ?? '（无名称）'}</span>
-                <span style={{ color: '#a0a4b1', fontSize: 12 }}>✎</span>
+                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item?.name ?? t('（无名称）')}</span>
+                <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('✎')}</span>
               </div>
             )}
 
@@ -236,25 +237,25 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
                     <input type="checkbox" checked={cellBool(c.id)} onChange={(e) => saveField(c.id, e.target.checked)}
                       style={{ width: 16, height: 16, accentColor: '#00c875', cursor: 'pointer' }} />
-                    <span style={{ color: '#7a7f8c' }}>{cellBool(c.id) ? '是' : '否'}</span>
+                    <span style={{ color: '#7a7f8c' }}>{cellBool(c.id) ? t('是') : t('否')}</span>
                   </label>
                 ) : c.type === 'status' ? (
                   <select data-item-field-select value={cellStr(c.id)} onChange={(e) => saveField(c.id, e.target.value)}
                     style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                    <option value="">— 未设置 —</option>
+                    <option value="">{t('— 未设置 —')}</option>
                     {((c.settings?.labels ?? []) as any[]).filter((l: any) => !((c.settings?.inactiveLabels ?? []) as string[]).includes(l.label))
                       .map((l: any) => <option key={l.label} value={l.label}>{l.label}</option>)}
                   </select>
                 ) : c.type === 'dropdown' ? (
                   <select value={cellStr(c.id)} onChange={(e) => saveField(c.id, e.target.value)}
                     style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                    <option value="">— 未设置 —</option>
+                    <option value="">{t('— 未设置 —')}</option>
                     {((c.settings?.options ?? []) as any[]).map((o: any) => <option key={o.label} value={o.label}>{o.label}</option>)}
                   </select>
                 ) : c.type === 'people' ? (
                   <select value={cellArr(c.id)[0] ?? ''} onChange={(e) => saveField(c.id, e.target.value ? [e.target.value] : [])}
                     style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                    <option value="">— 未分配 —</option>
+                    <option value="">{t('— 未分配 —')}</option>
                     {users.map((u: any) => <option key={u.id} value={u.id}>{u.name}</option>)}
                   </select>
                 ) : c.type === 'date' ? (
@@ -263,18 +264,18 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
                 ) : c.type === 'rating' ? (
                   <select value={cellStr(c.id)} onChange={(e) => saveField(c.id, Number(e.target.value))}
                     style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                    <option value="">— 未评分 —</option>
+                    <option value="">{t('— 未评分 —')}</option>
                     {Array.from({ length: Number(c.settings?.max ?? 5) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{'\u2605'.repeat(n)}</option>)}
                   </select>
                 ) : c.type === 'tags' ? (
                   <input defaultValue={cellArr(c.id).join(', ')} onBlur={(e) => saveField(c.id, e.target.value.split(/[,，;；]/).map((s: string) => s.trim()).filter(Boolean))}
-                    placeholder="逗号分隔多个标签" style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
+                    placeholder={t('逗号分隔多个标签')} style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
                 ) : c.type === 'number' ? (
                   <input type="number" defaultValue={cellStr(c.id)} onBlur={(e) => saveField(c.id, e.target.value)}
                     style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
                 ) : (
                   <input defaultValue={cellStr(c.id)} onBlur={(e) => saveField(c.id, e.target.value)}
-                    placeholder="未设置" style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
+                    placeholder={t('未设置')} style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
                 )}
               </div>
             ))}
@@ -299,7 +300,7 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
           </div>
         ))}
         {tab === 'updates' && data.updates.length === 0 && (
-          <div style={{ color: '#7a7f8c', fontSize: 12 }}>还没有动态，写下第一条吧</div>
+          <div style={{ color: '#7a7f8c', fontSize: 12 }}>{t('还没有动态，写下第一条吧')}</div>
         )}
 
         {tab === 'subitems' && data.subitems.map((s: any, i: number) => (
@@ -310,26 +311,26 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
           </div>
         ))}
         {tab === 'subitems' && data.subitems.length === 0 && (
-          <div style={{ color: '#7a7f8c', fontSize: 12 }}>暂无子任务</div>
+          <div style={{ color: '#7a7f8c', fontSize: 12 }}>{t('暂无子任务')}</div>
         )}
 
         {tab === 'history' && data.history.map((h: any, i: number) => (
           <div key={i} style={{ fontSize: 12, color: '#7a7f8c', padding: '6px 0', borderBottom: '1px dashed #e6e8ef' }}>
             {/* 五段式历史：谁 / 何时 / 改了什么 / 从什么 / 到什么 */}
-            <b style={{ color: '#25272c' }}>{h.actor ?? '系统'}</b>{' '}
+            <b style={{ color: '#25272c' }}>{h.actor ?? t('系统')}</b>{ }
             {historyActionText(h)}
             {h.before_val != null && h.before_val !== '' && (
-              <span style={{ marginLeft: 4 }}>从 <code style={{ background: '#f3f4f9', borderRadius: 4, padding: '0 4px' }}>{String(h.before_val)}</code></span>
+              <span style={{ marginLeft: 4 }}>{t('从 ')}<code style={{ background: '#f3f4f9', borderRadius: 4, padding: '0 4px' }}>{String(h.before_val)}</code></span>
             )}
             {h.after_val != null && h.after_val !== '' && (
-              <span style={{ marginLeft: 4 }}>{h.before_val != null && h.before_val !== '' ? '改为' : '设为'} <code style={{ background: '#eef1fe', borderRadius: 4, padding: '0 4px', color: '#4f6ef7' }}>{String(h.after_val)}</code></span>
+              <span style={{ marginLeft: 4 }}>{h.before_val != null && h.before_val !== '' ? t('改为') : t('设为')} <code style={{ background: '#eef1fe', borderRadius: 4, padding: '0 4px', color: '#4f6ef7' }}>{String(h.after_val)}</code></span>
             )}
             {h.source === 'ai' && <span style={{ color: '#9d3dd7', marginLeft: 6, fontSize: 11 }}>AI 操作</span>}
             {h.created_at && <div style={{ marginTop: 2 }}>{new Date(h.created_at).toLocaleString('zh-CN')}</div>}
           </div>
         ))}
         {tab === 'history' && data.history.length === 0 && (
-          <div style={{ color: '#7a7f8c', fontSize: 12 }}>暂无变更记录</div>
+          <div style={{ color: '#7a7f8c', fontSize: 12 }}>{t('暂无变更记录')}</div>
         )}
       </div>
 
@@ -337,17 +338,17 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
         <div style={{ padding: 12, borderTop: '1px solid #e6e8ef', display: 'flex', gap: 6 }}>
           <input value={subDraft} onChange={(e) => setSubDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') addSubitem(); }}
-            placeholder="新建子任务，回车添加"
+            placeholder={t('新建子任务，回车添加')}
             style={{ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13, outline: 'none' }} />
           <button onClick={addSubitem} disabled={!subDraft.trim()}
           style={{ padding: '7px 14px', borderRadius: 7, border: 'none', background: subDraft.trim() ? '#4f6ef7' : '#c5c9d4',
-            color: '#fff', cursor: 'pointer', fontSize: 13 }}>添加</button>
+            color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
         </div>
       )}
 
       {tab === 'updates' && (
         <div style={{ padding: 12, borderTop: '1px solid #e6e8ef', position: 'relative' }}>
-          <textarea data-comment-input value={draft} onChange={onDraftChange} placeholder="写更新，@ 提及同事…"
+          <textarea data-comment-input value={draft} onChange={onDraftChange} placeholder={t('写更新，@ 提及同事…')}
             style={{ width: '100%', height: 56, border: '1px solid #e6e8ef', borderRadius: 8, padding: 8,
               fontSize: 13, resize: 'none', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           {mentionQuery !== null && (
@@ -363,12 +364,12 @@ export function ItemDetail({ itemId, onClose }: { itemId: string; onClose: () =>
                 </div>
               ))}
               {arr(mentionUsers).filter((u) => u.name.includes(mentionQuery)).length === 0 && (
-                <div style={{ padding: '7px 10px', fontSize: 12, color: '#a0a4b1' }}>无匹配成员</div>
+                <div style={{ padding: '7px 10px', fontSize: 12, color: '#a0a4b1' }}>{t('无匹配成员')}</div>
               )}
             </div>
           )}
           <button onClick={postUpdate} style={{ float: 'right', marginTop: 6, padding: '6px 14px', borderRadius: 7,
-            border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>发布</button>
+            border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('发布')}</button>
         </div>
       )}
     </aside>

@@ -68,9 +68,9 @@ export function InviteButton() {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(location.origin + '/');
-      toast('邀请链接已复制到剪贴板', 'success');
+      toast(t('邀请链接已复制到剪贴板'), 'success');
     } catch {
-      toast('复制失败，请手动复制地址栏链接', 'error');
+      toast(t('复制失败，请手动复制地址栏链接'), 'error');
     }
   };
 
@@ -159,7 +159,7 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button data-user-menu-btn onClick={() => setOpen(!open)} title="个人菜单"
+      <button data-user-menu-btn onClick={() => setOpen(!open)} title={t('个人菜单')}
         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 5, display: 'inline-flex', alignItems: 'center' }}>
         <Avatar name={me?.name ?? ''} avatarUrl={me?.avatar_url} size={30} />
       </button>
@@ -262,11 +262,11 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
                   <span style={{ color: '#a0a4b1' }}>{t('语言')}</span>
                   <span style={{ display: 'inline-flex', gap: 4 }}>
                     {(['zh', 'en'] as const).map((l) => (
-                      <button key={l} data-lang={l} onClick={() => setLang(l)}
+                      <button key={l} data-lang={l} onClick={() => { setLang(l); location.reload(); }}
                         style={{ padding: '4px 12px', borderRadius: 7, border: '1px solid ' + (lang === l ? '#4f6ef7' : '#e6e8ef'),
                           background: lang === l ? '#eef1fe' : '#fff', cursor: 'pointer', fontSize: 12,
                           color: lang === l ? '#4f6ef7' : '#33333f', fontWeight: lang === l ? 600 : 400 }}>
-                        {l === 'zh' ? '中文' : 'English'}
+                        {l === 'zh' ? t('中文') : 'English'}
                       </button>
                     ))}
                   </span>
@@ -293,8 +293,9 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
 
 /** 全局搜索按钮：触发 Cmd+K 面板 */
 export function SearchButton() {
+  const t = useT();
   return (
-    <button data-search-btn onClick={() => window.dispatchEvent(new Event('manday:open-search'))} title="全局搜索（⌘K）"
+    <button data-search-btn onClick={() => window.dispatchEvent(new Event('manday:open-search'))} title={t('全局搜索（⌘K）')}
       style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 5, display: 'inline-flex', alignItems: 'center' }}>
       <Icon name="search" size={19} color="#5a6072" />
     </button>

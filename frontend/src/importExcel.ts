@@ -9,6 +9,7 @@
  *         people（姓名按 逗号/、/; 分隔→真实用户 id）、status/dropdown（原样作为标签）
  */
 import * as XLSX from 'xlsx';
+import { t } from './i18n';
 
 export interface ImportCol { id: string; name: string; type: string; settings?: any }
 export interface UserLike { id: string; name: string; email?: string }
@@ -42,8 +43,8 @@ export function parseBool(v: unknown): boolean | null {
   if (v === false) return false;
   if (v == null || v === '') return null;
   const s = String(v).trim().toLowerCase();
-  if (['true', '是', 'y', 'yes', '√', '✓', '1', '完成', '已完成'].includes(s)) return true;
-  if (['false', '否', 'n', 'no', '0', '未完成'].includes(s)) return false;
+  if (['true', t('是'), 'y', 'yes', '√', t('✓'), '1', t('完成'), t('已完成')].includes(s)) return true;
+  if (['false', t('否'), 'n', 'no', '0', t('未完成')].includes(s)) return false;
   return null;
 }
 
@@ -102,7 +103,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedSheet {
   return { headers: [], rows: [] };
 }
 
-const NAME_KEYS = ['条目', '条目名', '名称', '任务', '任务名', '任务名称', '标题', '主题', '事项', '事项名称', '内容', 'item', 'name', 'task', 'title', 'todo', 'summary', 'subject'];
+const NAME_KEYS = [t('条目'), t('条目名'), t('名称'), t('任务'), t('任务名'), t('任务名称'), t('标题'), t('主题'), t('事项'), t('事项名称'), t('内容'), 'item', 'name', 'task', 'title', 'todo', 'summary', 'subject'];
 
 export interface ConvertCtx {
   columns: ImportCol[];

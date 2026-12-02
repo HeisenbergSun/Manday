@@ -5,6 +5,7 @@
 import { useState, useRef } from 'react';
 import { aiChatStream, api } from '../api';
 import { Icon } from './Icons';
+import { t } from '../i18n';
 
 interface Msg { role: 'user' | 'ai'; content: string; confirm?: { toolCallId: string; tool: string; summary: string; payload: unknown }; applied?: boolean; }
 
@@ -121,9 +122,9 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
                 <div style={{ color: '#7a7f8c', marginTop: 4 }}>{m.confirm.summary}</div>
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 8 }}>
                   <button onClick={() => setMsgs((n) => { const x = [...n]; x[i] = { ...x[i], applied: false, confirm: undefined }; return x; })}
-                    style={{ padding: '4px 11px', borderRadius: 6, border: '1px solid #e6e8ef', background: 'none', cursor: 'pointer' }}>取消</button>
+                    style={{ padding: '4px 11px', borderRadius: 6, border: '1px solid #e6e8ef', background: 'none', cursor: 'pointer' }}>{t('取消')}</button>
                   <button onClick={() => applyConfirm(i)}
-                    style={{ padding: '4px 11px', borderRadius: 6, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer' }}>确认执行</button>
+                    style={{ padding: '4px 11px', borderRadius: 6, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer' }}>{t('确认执行')}</button>
                 </div>
               </div>
             )}
@@ -135,7 +136,7 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
 
       <div style={{ padding: 12, borderTop: '1px solid #e6e8ef' }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-          {['哪些任务逾期了？', '各成员工作负荷如何？', '生成本周进展周报'].map((s) => (
+          {[t('哪些任务逾期了？'), t('各成员工作负荷如何？'), t('生成本周进展周报')].map((s) => (
             <button key={s} onClick={() => send(s)}
               style={{ fontSize: 12, color: '#4f6ef7', background: '#eef1fe', border: 'none', borderRadius: 14, padding: '5px 11px', cursor: 'pointer' }}>{s}</button>
           ))}
@@ -143,17 +144,17 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <textarea value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-            placeholder="问我任何关于这个 Board 的问题…（Enter 发送，Shift+Enter 换行）"
+            placeholder={t('问我任何关于这个 Board 的问题…（Enter 发送，Shift+Enter 换行）')}
             style={{ flex: 1, height: 64, border: '1px solid #e6e8ef', borderRadius: 10, padding: '9px 12px',
               fontSize: 13, resize: 'none', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           <button onClick={() => send()} disabled={busy || !input.trim()}
-            title="发送"
+            title={t('发送')}
             style={{
               height: 40, padding: '0 16px', borderRadius: 10, border: 'none',
               background: busy || !input.trim() ? '#c9d3fb' : '#4f6ef7', color: '#fff',
               cursor: busy || !input.trim() ? 'not-allowed' : 'pointer',
               fontSize: 13, fontWeight: 600, flexShrink: 0,
-            }}>{busy ? '…' : '发送'}</button>
+            }}>{busy ? '…' : t('发送')}</button>
         </div>
         {err && <div style={{ marginTop: 8, color: '#e2445c', fontSize: 12 }}>{err}</div>}
       </div>

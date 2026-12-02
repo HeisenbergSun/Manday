@@ -12,6 +12,7 @@ import { api } from '../api';
 import { soften } from '../theme';
 import { useCompanyUsers, personNames, membersOf } from '../people';
 import { parseLocal, startOfDay } from '../dateUtils';
+import { t } from '../i18n';
 
 const AVATAR_COLORS = ['#579bfc', '#e2445c', '#00a25b', '#fdab3d', '#a25ddc', '#00d6c5', '#ff8a65'];
 
@@ -71,7 +72,7 @@ function Card({ itemId, onOpenItem }: { itemId: string; onOpenItem?: (id: string
       data-kanban-card={itemId}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      title="点击打开条目详情"
+      title={t('点击打开条目详情')}
       style={{
         transform: transform ? `translate(${transform.x}px,${transform.y}px)` : undefined,
         background: '#fff', borderRadius: 8, padding: '10px 12px', marginBottom: 8, cursor: 'grab',
@@ -156,7 +157,7 @@ function BucketColumn({ id, name, color, items, wipLimit, collapsed, onToggle, o
         <span style={{ fontSize: 12, color: overWip ? '#e2445c' : '#7a7f8c', fontWeight: overWip ? 700 : 400 }}>
           {count}{wipLimit != null ? ` / ${wipLimit}` : ''}
         </span>
-        <button onClick={onToggle} title="折叠列" data-kanban-collapse={id}
+        <button onClick={onToggle} title={t('折叠列')} data-kanban-collapse={id}
           style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, color: '#7a7f8c', padding: 0, lineHeight: 1 }}>◀</button>
       </div>
       {overWip && (
@@ -260,8 +261,8 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         }
       }
       if (col.type === 'checkbox') {
-        map.set('true', { name: '已勾选', color: '#00a25b', items: [] });
-        map.set('false', { name: '未勾选', color: '#7a7f8c', items: [] });
+        map.set('true', { name: t('已勾选'), color: '#00a25b', items: [] });
+        map.set('false', { name: t('未勾选'), color: '#7a7f8c', items: [] });
       }
       for (const it of items) {
         const v = it.values?.[col.id];
@@ -272,7 +273,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
           const names = personNames(v, users, membersOf(col));
           key = names[0] || '__empty__';
         } else key = String(v);
-        if (!map.has(key)) map.set(key, { name: key === '__empty__' ? '无值' : key, items: [] });
+        if (!map.has(key)) map.set(key, { name: key === '__empty__' ? t('无值') : key, items: [] });
         map.get(key)!.items.push(it);
       }
       return Array.from(map.entries()).map(([id, b]) => ({ id, ...b }));
@@ -307,7 +308,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         if (r?.version) store.patchItem(itemId, { version: r.version });
       } catch {
         store.patchItem(itemId, prevGroupId ? { groupId: prevGroupId } : {});
-        useToast.getState().toast('移动失败，已回滚', 'error');
+        useToast.getState().toast(t('移动失败，已回滚'), 'error');
       }
       return;
     }
@@ -322,7 +323,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
     try {
       const r: any = await api.updateCell(itemId, colId, targetVal, item.version);
       if (r?.version) store.patchItem(itemId, { version: r.version } as any);
-      setToast(`已移动到「${target === '__empty__' ? '无值' : target}」`);
+      setToast(`已移动到「${target === '__empty__' ? t('无值') : target}」`);
       setTimeout(() => setToast(''), 1800);
     } catch {
       store.patchItem(itemId, { values: { ...(item as any).values, [colId]: prev } } as any);
@@ -362,7 +363,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         )}
         {statusCols.length > 1 && (
           <select data-kanban-status-col value={statusCol?.id ?? ''} onChange={(e) => switchStatusCol(e.target.value)}
-            title="绑定「按状态」使用的状态列"
+            title={t('绑定「按状态」使用的状态列')}
             style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12, color: '#4f6ef7', background: '#fff', cursor: 'pointer' }}>
             {statusCols.map((c: any) => <option key={c.id} value={c.id}>状态列：{c.name}</option>)}
           </select>
@@ -371,7 +372,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
           <select data-kanban-groupby value={mode === 'column' ? groupByColId : ''} onChange={(e) => switchGroupCol(e.target.value)}
             style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
               background: mode === 'column' ? '#eef1fe' : '#fff', color: '#4f6ef7', cursor: 'pointer' }}>
-            <option value="">按列分桶…</option>
+            <option value="">{t('按列分桶…')}</option>
             {groupableCols.map((c: any) => <option key={c.id} value={c.id}>{c.name}（{c.type}）</option>)}
           </select>
         )}
@@ -389,7 +390,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
           ))}
           {buckets.length === 0 && (
             <div style={{ color: '#7a7f8c', fontSize: 13, padding: 40 }}>
-              {mode === 'column' && !groupByColId ? '选择一个列来按其值分桶' : '没有可用数据'}
+              {mode === 'column' && !groupByColId ? t('选择一个列来按其值分桶') : t('没有可用数据')}
             </div>
           )}
         </div>

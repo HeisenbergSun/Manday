@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { t } from '../i18n';
 
 interface Tpl { key: string; name: string; description: string; groups: string[]; }
 
@@ -47,28 +48,28 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
       <div onClick={(e) => e.stopPropagation()} style={{
         width: 620, background: '#fff', borderRadius: 14, padding: 22, boxShadow: '0 16px 48px rgba(0,0,0,.2)' }}>
         <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>新建 Board</div>
-        <div style={{ fontSize: 12, color: '#7a7f8c', marginBottom: 16 }}>建议从模板开始，保持团队结构一致 · 可附带示例数据快速上手</div>
+        <div style={{ fontSize: 12, color: '#7a7f8c', marginBottom: 16 }}>{t('建议从模板开始，保持团队结构一致 · 可附带示例数据快速上手')}</div>
 
         {err && <div style={{ background: '#fff1f0', color: '#e2445c', borderRadius: 8, padding: '8px 12px',
           fontSize: 12, marginBottom: 12 }}>{err}</div>}
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 16 }}>
-          {tpls.map((t) => (
-            <div key={t.key} onClick={() => setSelected(t.key)} style={{
-              border: selected === t.key ? '2px solid #4f6ef7' : '1px solid #e6e8ef',
-              borderRadius: 10, padding: 12, cursor: 'pointer', background: selected === t.key ? '#eef1fe' : '#fff',
+          {tpls.map((tpl) => (
+            <div key={tpl.key} onClick={() => setSelected(tpl.key)} style={{
+              border: selected === tpl.key ? '2px solid #4f6ef7' : '1px solid #e6e8ef',
+              borderRadius: 10, padding: 12, cursor: 'pointer', background: selected === tpl.key ? '#eef1fe' : '#fff',
             }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{t.name}</div>
-              <div style={{ fontSize: 11, color: '#7a7f8c', marginTop: 4 }}>{t.description}</div>
-              <div style={{ fontSize: 11, color: '#579bfc', marginTop: 6 }}>{(t.groups ?? []).join(' · ')}</div>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>{tpl.name}</div>
+              <div style={{ fontSize: 11, color: '#7a7f8c', marginTop: 4 }}>{tpl.description}</div>
+              <div style={{ fontSize: 11, color: '#579bfc', marginTop: 6 }}>{(tpl.groups ?? []).join(' · ')}</div>
             </div>
           ))}
           {tpls.length === 0 && !err && (
-            <div style={{ fontSize: 12, color: '#7a7f8c', gridColumn: '1/-1' }}>模板加载中…</div>
+            <div style={{ fontSize: 12, color: '#7a7f8c', gridColumn: '1/-1' }}>{t('模板加载中…')}</div>
           )}
         </div>
 
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Board 名称"
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Board 名称')}
           style={{ width: '100%', padding: '9px 12px', border: '1px solid #e6e8ef', borderRadius: 8,
             fontSize: 14, outline: 'none', marginBottom: 10, boxSizing: 'border-box' }} />
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#5a6072', marginBottom: 14, cursor: 'pointer' }}>
@@ -77,11 +78,11 @@ export function NewBoardModal({ onClose, onCreated }: { onClose: () => void; onC
         </label>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <button onClick={onClose} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',
-            background: 'none', cursor: 'pointer', fontSize: 13 }}>取消</button>
+            background: 'none', cursor: 'pointer', fontSize: 13 }}>{t('取消')}</button>
           <button onClick={create} disabled={busy} style={{ padding: '8px 16px', borderRadius: 8, border: 'none',
             background: busy ? '#a9b6fb' : '#4f6ef7', color: '#fff',
             cursor: busy ? 'wait' : 'pointer', fontSize: 13, fontWeight: 500 }}>
-            {busy ? '创建中…' : '创建'}
+            {busy ? t('创建中…') : t('创建')}
           </button>
         </div>
       </div>

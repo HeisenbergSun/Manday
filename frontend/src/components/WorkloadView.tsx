@@ -8,6 +8,7 @@ import { Icon } from './Icons';
 import { doneLabelsOf } from '../theme';
 import { useCompanyUsers, personNames, membersOf } from '../people';
 import { parseLocal, startOfDay, addDaysStr } from '../dateUtils';
+import { t } from '../i18n';
 
 export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => void }) {
   const { items, columns } = useItems();
@@ -32,7 +33,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
     for (const it of Object.values(items) as any[]) {
       const raw = it.values?.[peopleCol.id];
       const names = personNames(raw, users, members);
-      if (!names.length) bump('（未分配）').total++, bump('（未分配）').ids.push(it.id);
+      if (!names.length) bump(t('（未分配）')).total++, bump(t('（未分配）')).ids.push(it.id);
       for (const n of names) {
         const s = bump(n);
         s.total++; s.ids.push(it.id);
@@ -58,7 +59,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
     for (const it of Object.values(items) as any[]) {
       const raw = it.values?.[peopleCol.id];
       const names = personNames(raw, users, members);
-      if (!names.length) names.push('（未分配）');
+      if (!names.length) names.push(t('（未分配）'));
       const due = it.values?.[dateCol.id] ? String(it.values[dateCol.id]).slice(0, 10) : '';
       const isDone = statusCol && doneSet.has(String(it.values?.[statusCol.id] ?? ''));
       for (const n of names) {
@@ -91,7 +92,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
         <span style={{ fontSize: 12, color: '#7a7f8c' }}>按「{peopleCol?.name ?? '—'}」列统计 · 总数 / 已完成 / 已逾期</span>
       </div>
       {!peopleCol && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>这个 Board 还没有人员列——去表格视图添加一个「人员」列即可统计工作量</div>}
-      {peopleCol && stats.length === 0 && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>还没有条目分配人员</div>}
+      {peopleCol && stats.length === 0 && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('还没有条目分配人员')}</div>}
       {stats.map((s) => (
         <div key={s.name} style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 13, marginBottom: 4 }}>
@@ -143,7 +144,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
           <div data-workload-day-panel style={{ marginTop: 20, padding: 14, background: '#f7f8fb', borderRadius: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <b style={{ fontSize: 13 }}>
-                {openDay.person} · {openDay.key === 'overdue' ? '逾期' : `${openDay.key}`} · {list.length} 条
+                {openDay.person} · {openDay.key === 'overdue' ? t('逾期') : `${openDay.key}`} · {list.length} 条
               </b>
               <button onClick={() => setOpenDay(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 14 }}>✕</button>
             </div>

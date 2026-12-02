@@ -8,6 +8,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { api } from '../api';
 import { Icon } from './Icons';
+import { t } from '../i18n';
 
 const COLORS = ['#579bfc', '#00c875', '#fdab3d', '#e2445c', '#9d3dd7', '#00d1d1', '#ff8a65', '#a25ddc'];
 
@@ -27,45 +28,45 @@ const fmtNum = (v: any, decimals?: number | '') => {
   return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 };
 const WIDGET_TYPES: { type: string; label: string; icon: string; desc: string }[] = [
-  { type: 'number', label: '数字卡', icon: 'number', desc: '多 Board 多指标聚合' },
-  { type: 'bar', label: '柱状图', icon: 'chart', desc: '跨 Board 分组统计' },
-  { type: 'pie', label: '饼图', icon: 'pie', desc: '分组占比' },
-  { type: 'line', label: '折线图', icon: 'line', desc: '按日期趋势' },
-  { type: 'area', label: '面积图', icon: 'line', desc: '按日期趋势（填充）' },
-  { type: 'combo', label: '双轴图', icon: 'chart', desc: '柱 + 线双指标' },
-  { type: 'gantt', label: '甘特图', icon: 'gantt', desc: '条目时间条' },
-  { type: 'battery', label: '进度条', icon: 'progress', desc: '完成百分比' },
-  { type: 'table', label: '表格', icon: 'table', desc: '条目列表' },
-  { type: 'rank', label: '成员排行', icon: 'users', desc: '未完成负载' },
-  { type: 'activity', label: '动态流', icon: 'activity', desc: '近期操作' },
+  { type: 'number', label: t('数字卡'), icon: 'number', desc: '多 Board 多指标聚合' },
+  { type: 'bar', label: t('柱状图'), icon: 'chart', desc: '跨 Board 分组统计' },
+  { type: 'pie', label: t('饼图'), icon: 'pie', desc: t('分组占比') },
+  { type: 'line', label: t('折线图'), icon: 'line', desc: t('按日期趋势') },
+  { type: 'area', label: t('面积图'), icon: 'line', desc: t('按日期趋势（填充）') },
+  { type: 'combo', label: t('双轴图'), icon: 'chart', desc: t('柱 + 线双指标') },
+  { type: 'gantt', label: t('甘特图'), icon: 'gantt', desc: t('条目时间条') },
+  { type: 'battery', label: t('进度条'), icon: 'progress', desc: t('完成百分比') },
+  { type: 'table', label: t('表格'), icon: 'table', desc: t('条目列表') },
+  { type: 'rank', label: t('成员排行'), icon: 'users', desc: t('未完成负载') },
+  { type: 'activity', label: t('动态流'), icon: 'activity', desc: t('近期操作') },
 ];
 
 /** 仪表盘模板：一键生成一组 widget（列名按模板约定，创建时绑定用户选定的 board） */
 const TEMPLATES: { name: string; icon: string; desc: string; widgets: { type: string; title: string; config: any }[] }[] = [
   {
-    name: '项目总览', icon: 'dashboard', desc: '进度 + 状态分布 + 预算 + 甘特 + 表格',
+    name: t('项目总览'), icon: 'dashboard', desc: t('进度 + 状态分布 + 预算 + 甘特 + 表格'),
     widgets: [
-      { type: 'battery', title: '完成进度', config: {} },
-      { type: 'bar', title: '状态分布', config: { groupBy: '状态', metric: 'count' } },
-      { type: 'number', title: '预算', config: { column: '预算', aggs: ['sum', 'avg', 'count'] } },
-      { type: 'gantt', title: '时间安排', config: { startColumn: '开始日期', endColumn: '截止日期' } },
-      { type: 'table', title: '条目列表', config: { limit: 20 } },
+      { type: 'battery', title: t('完成进度'), config: {} },
+      { type: 'bar', title: t('状态分布'), config: { groupBy: t('状态'), metric: 'count' } },
+      { type: 'number', title: t('预算'), config: { column: t('预算'), aggs: ['sum', 'avg', 'count'] } },
+      { type: 'gantt', title: t('时间安排'), config: { startColumn: t('开始日期'), endColumn: t('截止日期') } },
+      { type: 'table', title: t('条目列表'), config: { limit: 20 } },
     ],
   },
   {
-    name: '团队负载', icon: 'users', desc: '成员排行 + 动态 + 逾期',
+    name: t('团队负载'), icon: 'users', desc: t('成员排行 + 动态 + 逾期'),
     widgets: [
-      { type: 'rank', title: '成员负载排行', config: {} },
-      { type: 'activity', title: '近期动态', config: {} },
-      { type: 'bar', title: '状态分布', config: { groupBy: '状态', metric: 'count' } },
+      { type: 'rank', title: t('成员负载排行'), config: {} },
+      { type: 'activity', title: t('近期动态'), config: {} },
+      { type: 'bar', title: t('状态分布'), config: { groupBy: t('状态'), metric: 'count' } },
     ],
   },
   {
-    name: '销售漏斗', icon: 'pie', desc: '按阶段占比 + 金额汇总 + 趋势',
+    name: t('销售漏斗'), icon: 'pie', desc: t('按阶段占比 + 金额汇总 + 趋势'),
     widgets: [
-      { type: 'pie', title: '阶段占比', config: { groupBy: '阶段' } },
-      { type: 'number', title: '金额', config: { column: '金额', aggs: ['sum', 'avg'] } },
-      { type: 'line', title: '成交趋势', config: { dateColumn: '成交日期' } },
+      { type: 'pie', title: t('阶段占比'), config: { groupBy: t('阶段') } },
+      { type: 'number', title: t('金额'), config: { column: t('金额'), aggs: ['sum', 'avg'] } },
+      { type: 'line', title: t('成交趋势'), config: { dateColumn: t('成交日期') } },
     ],
   },
 ];
@@ -94,7 +95,7 @@ function BarChart({ data, valueKey = 'value', colors = COLORS }: { data: any[]; 
           <span style={{ fontSize: 10, color: '#7a7f8c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', paddingTop: 4, paddingBottom: 2 }} title={d.label}>{d.label}</span>
         </div>
       ))}
-      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>暂无数据</span>}
+      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('暂无数据')}</span>}
     </div>
   );
 }
@@ -178,7 +179,7 @@ function GanttChart({ data, onOpenItem, colors = COLORS }: { data: { id: string;
   return (
     <div>
       {data.map((d, i) => (
-        <div key={d.id} onClick={() => onOpenItem?.(d.id)} title="点击打开条目详情"
+        <div key={d.id} onClick={() => onOpenItem?.(d.id)} title={t('点击打开条目详情')}
           style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5, cursor: 'pointer' }}>
           <span style={{ width: 90, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</span>
           <div style={{ flex: 1, height: 12, background: '#f0f1f5', borderRadius: 6, position: 'relative' }}>
@@ -187,7 +188,7 @@ function GanttChart({ data, onOpenItem, colors = COLORS }: { data: { id: string;
           <span style={{ fontSize: 10, color: '#a0a4b1', width: 60, textAlign: 'right' }}>{d.start?.slice(5)}</span>
         </div>
       ))}
-      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>暂无数据</span>}
+      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('暂无数据')}</span>}
     </div>
   );
 }
@@ -237,16 +238,16 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <b style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</b>
         <span style={{ fontSize: 11, color: '#a0a4b1', whiteSpace: 'nowrap' }}>{boardIds.length ? `${boardIds.length} 板` : ''}</span>
-        <span onClick={onEdit} title="编辑" data-widget-edit style={{ cursor: 'pointer', color: '#4f6ef7', display: 'inline-flex' }}><Icon name="pencil" size={14} /></span>
-        {onDuplicate && <span onClick={onDuplicate} title="复制" data-widget-dup style={{ cursor: 'pointer', color: '#7a7f8c', display: 'inline-flex' }}><Icon name="copy" size={14} /></span>}
-        <span onClick={onDelete} title="删除" style={{ cursor: 'pointer', color: '#e2445c', fontSize: 13 }}>✕</span>
+        <span onClick={onEdit} title={t('编辑')} data-widget-edit style={{ cursor: 'pointer', color: '#4f6ef7', display: 'inline-flex' }}><Icon name="pencil" size={14} /></span>
+        {onDuplicate && <span onClick={onDuplicate} title={t('复制')} data-widget-dup style={{ cursor: 'pointer', color: '#7a7f8c', display: 'inline-flex' }}><Icon name="copy" size={14} /></span>}
+        <span onClick={onDelete} title={t('删除')} style={{ cursor: 'pointer', color: '#e2445c', fontSize: 13 }}>✕</span>
       </div>
       <div style={{ flex: 1, overflow: 'hidden', position: 'relative', zIndex: 0 }}>
-        {err && <span style={{ color: '#e2445c', fontSize: 12 }}>加载失败</span>}
-        {!data && !err && <span style={{ color: '#a0a4b1', fontSize: 12 }}>加载中…</span>}
+        {err && <span style={{ color: '#e2445c', fontSize: 12 }}>{t('加载失败')}</span>}
+        {!data && !err && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('加载中…')}</span>}
         {data && widget.type === 'number' && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            {(Array.isArray(data.items) ? data.items : [{ label: '合计', value: data.value }]).map((it: any) => (
+            {(Array.isArray(data.items) ? data.items : [{ label: t('合计'), value: data.value }]).map((it: any) => (
               <div key={it.label}>
                 <div style={{ fontSize: 26, fontWeight: 800, color: colors[0] }}>{fmtNum(it.value, widget.config?.decimals)}</div>
                 <div style={{ fontSize: 11, color: '#7a7f8c' }}>{it.label}</div>
@@ -270,7 +271,7 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
         {data && widget.type === 'gantt' && <GanttChart data={data} onOpenItem={onOpenItem} colors={colors} />}
         {data && widget.type === 'table' && (
           <div>{data.map((r: any) => (
-            <div key={r.id} onClick={() => onOpenItem?.(r.id)} title="点击打开条目详情"
+            <div key={r.id} onClick={() => onOpenItem?.(r.id)} title={t('点击打开条目详情')}
               style={{ display: 'flex', gap: 8, fontSize: 12, padding: '4px 0', borderBottom: '1px solid #f5f6fa', cursor: 'pointer' }}>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
               <span style={{ color: '#a0a4b1', fontSize: 11 }}>{r.board}</span>
@@ -294,7 +295,7 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
         )}
       </div>
       {/* 右下角调整大小手柄（SVG 图标，避免字体缺字形显示成方框；z-index 限制在卡片内） */}
-      <span onMouseDown={startResize} draggable={false} title="拖动调整大小" data-widget-resize
+      <span onMouseDown={startResize} draggable={false} title={t('拖动调整大小')} data-widget-resize
         style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, cursor: 'nwse-resize',
           background: '#f2f4fa', border: '1px solid #c3c8d4', borderRadius: 5, display: 'flex',
           alignItems: 'center', justifyContent: 'center', zIndex: 2, touchAction: 'none' }}>
@@ -340,7 +341,7 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
   };
 
   const removeWidget = async (wid: string) => {
-    if (!confirm('删除这个图表？')) return;
+    if (!confirm(t('删除这个图表？'))) return;
     await api.deleteWidget(dashboardId, wid).catch(() => {});
     load();
   };
@@ -412,9 +413,9 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
             onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRenaming(false); }}
             style={{ fontSize: 17, fontWeight: 700, padding: '3px 8px', borderRadius: 8, border: '1px solid #4f6ef7', outline: 'none', color: '#25272c' }} />
         ) : (
-          <b data-dash-rename onClick={startRename} title="点击重命名"
+          <b data-dash-rename onClick={startRename} title={t('点击重命名')}
             style={{ fontSize: 17, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'text' }}>
-            <Icon name="dashboard" size={18} color="#4f6ef7" />{dash?.name ?? '仪表盘'}
+            <Icon name="dashboard" size={18} color="#4f6ef7" />{dash?.name ?? t('仪表盘')}
             <Icon name="pencil" size={13} color="#a0a4b1" />
           </b>
         )}
@@ -486,7 +487,7 @@ function TemplateModal({ boards, onClose, onCreate }: {
     <div data-template-modal onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,18,30,.4)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxHeight: '88vh', overflow: 'auto', background: '#fff', borderRadius: 14, padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <b style={{ fontSize: 15 }}>从模板创建</b>
+          <b style={{ fontSize: 15 }}>{t('从模板创建')}</b>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
         </div>
         <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 6 }}>数据源 Board（模板图表将绑定到这个 Board）</div>
@@ -515,12 +516,12 @@ function TemplateModal({ boards, onClose, onCreate }: {
 function PreviewPane({ type, data, loading, error, decimals, theme }: { type: string; data: any; loading: boolean; error: string; decimals?: number | ''; theme?: string }) {
   const arr = (d: any) => Array.isArray(d) ? d : [];
   const colors = getColors(theme);
-  if (!type) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>选择图表类型后实时预览</div>;
-  if (loading) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>预览加载中…</div>;
-  if (error) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>暂无可预览数据</div>;
+  if (!type) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('选择图表类型后实时预览')}</div>;
+  if (loading) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('预览加载中…')}</div>;
+  if (error) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
   if (type === 'number') return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-      {(Array.isArray(data?.items) ? data.items : [{ label: '合计', value: data?.value }]).map((it: any) => (
+      {(Array.isArray(data?.items) ? data.items : [{ label: t('合计'), value: data?.value }]).map((it: any) => (
         <div key={it.label}>
           <div style={{ fontSize: 22, fontWeight: 800, color: colors[0] }}>{fmtNum(it.value, decimals)}</div>
           <div style={{ fontSize: 11, color: '#7a7f8c' }}>{it.label}</div>
@@ -557,7 +558,7 @@ function PreviewPane({ type, data, loading, error, decimals, theme }: { type: st
       <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.target}</span>
     </div>
   ))}</div>;
-  return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>暂无可预览数据</div>;
+  return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
 }
 
 function WidgetConfigModal({ boards, initial, onClose, onSave }: {
@@ -656,7 +657,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
     <div data-widget-modal onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,18,30,.4)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: 640, maxHeight: '88vh', overflow: 'auto', background: '#fff', borderRadius: 14, padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <b style={{ fontSize: 15 }}>{isEdit ? '编辑图表' : '添加图表'}</b>
+          <b style={{ fontSize: 15 }}>{isEdit ? t('编辑图表') : t('添加图表')}</b>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
         </div>
 
@@ -671,7 +672,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
           ))}
         </div>
 
-        {field('标题', <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="可选" style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />)}
+        {field(t('标题'), <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('可选')} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />)}
 
         {needsBoard && field('数据源 Board（可多选，跨 Board 按同名列聚合）', (
           <div style={{ maxHeight: 150, overflow: 'auto', border: '1px solid #e6e8ef', borderRadius: 8, padding: 6 }}>
@@ -687,82 +688,82 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
 
         {type === 'number' && (
           <>
-            {field('数值列', select(column, setColumn, colNames.num, '数值列（跨板同名）'))}
-            {field('指标（多选）', (
+            {field(t('数值列'), select(column, setColumn, colNames.num, t('数值列（跨板同名）')))}
+            {field(t('指标（多选）'), (
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {['sum', 'avg', 'count', 'min', 'max'].map((a) => (
                   <label key={a} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer' }}>
                     <input type="checkbox" checked={aggs.includes(a)} onChange={() => toggleAgg(a)} />
-                    {({ sum: '合计', avg: '平均', count: '计数', min: '最小', max: '最大' } as any)[a]}
+                    {({ sum: t('合计'), avg: t('平均'), count: t('计数'), min: t('最小'), max: t('最大') } as any)[a]}
                   </label>
                 ))}
               </div>
             ))}
-            {field('小数位', select(String(decimals), (s) => setDecimals(s === '' ? '' : Number(s)), ['0', '1', '2'], '自动'))}
+            {field(t('小数位'), select(String(decimals), (s) => setDecimals(s === '' ? '' : Number(s)), ['0', '1', '2'], t('自动')))}
           </>
         )}
 
         {type === 'bar' && (
           <>
-            {field('分组列', select(groupBy, setGroupBy, colNames.cat, '分组列（状态/多选/人员等）'))}
+            {field(t('分组列'), select(groupBy, setGroupBy, colNames.cat, '分组列（状态/多选/人员等）'))}
             <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ flex: 1 }}>{field('指标', select(metric as string, (s) => setMetric(s as any), ['count', 'sum'], '指标'))}</div>
-              {metric === 'sum' && <div style={{ flex: 1 }}>{field('数值列', select(metricColumn, setMetricColumn, colNames.num, '数值列'))}</div>}
+              <div style={{ flex: 1 }}>{field(t('指标'), select(metric as string, (s) => setMetric(s as any), ['count', 'sum'], t('指标')))}</div>
+              {metric === 'sum' && <div style={{ flex: 1 }}>{field(t('数值列'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}</div>}
             </div>
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], '条数'))}
+            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 
         {type === 'pie' && (
           <>
-            {field('分组列', select(groupBy, setGroupBy, colNames.cat, '分组列'))}
+            {field(t('分组列'), select(groupBy, setGroupBy, colNames.cat, t('分组列')))}
             <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ flex: 1 }}>{field('指标', select(metric, (s) => setMetric(s as any), ['count', 'sum'], '指标'))}</div>
-              {metric === 'sum' && <div style={{ flex: 1 }}>{field('数值列', select(metricColumn, setMetricColumn, colNames.num, '数值列'))}</div>}
+              <div style={{ flex: 1 }}>{field(t('指标'), select(metric, (s) => setMetric(s as any), ['count', 'sum'], t('指标')))}</div>
+              {metric === 'sum' && <div style={{ flex: 1 }}>{field(t('数值列'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}</div>}
             </div>
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], '条数'))}
+            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 
         {(type === 'line' || type === 'area') && (
           <>
-            {field('日期列', select(dateColumn, setDateColumn, colNames.date, '日期列（跨板同名）'))}
+            {field(t('日期列'), select(dateColumn, setDateColumn, colNames.date, t('日期列（跨板同名）')))}
             <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ flex: 1 }}>{field('聚合方式', select(metric, (s) => setMetric(s as any), ['count', 'sum', 'avg'], '聚合方式'))}</div>
-              {metric !== 'count' && <div style={{ flex: 1 }}>{field('数值列', select(metricColumn, setMetricColumn, colNames.num, '数值列'))}</div>}
+              <div style={{ flex: 1 }}>{field(t('聚合方式'), select(metric, (s) => setMetric(s as any), ['count', 'sum', 'avg'], t('聚合方式')))}</div>
+              {metric !== 'count' && <div style={{ flex: 1 }}>{field(t('数值列'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}</div>}
             </div>
           </>
         )}
 
         {type === 'combo' && (
           <>
-            {field('分组列（柱）', select(groupBy, setGroupBy, colNames.cat, '分组列'))}
-            {field('数值列（线）', select(metricColumn, setMetricColumn, colNames.num, '数值列'))}
-            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], '条数'))}
+            {field(t('分组列（柱）'), select(groupBy, setGroupBy, colNames.cat, t('分组列')))}
+            {field(t('数值列（线）'), select(metricColumn, setMetricColumn, colNames.num, t('数值列')))}
+            {field('显示条数（Top N）', select(String(limit), (s) => setLimit(Number(s)), ['5', '10', '20', '30', '50'], t('条数')))}
           </>
         )}
 
         {type === 'gantt' && (
           <>
-            {field('开始日期列', select(startColumn, setStartColumn, colNames.date, '开始日期列'))}
-            {field('结束日期列（可选）', select(endColumn, setEndColumn, colNames.date, '结束日期列'))}
+            {field(t('开始日期列'), select(startColumn, setStartColumn, colNames.date, t('开始日期列')))}
+            {field(t('结束日期列（可选）'), select(endColumn, setEndColumn, colNames.date, t('结束日期列')))}
           </>
         )}
 
-        {type === 'table' && field('显示条数', select(String(limit), (s) => setLimit(Number(s)), ['10', '20', '50'], '条数'))}
+        {type === 'table' && field(t('显示条数'), select(String(limit), (s) => setLimit(Number(s)), ['10', '20', '50'], t('条数')))}
 
-        {['number', 'bar', 'pie', 'line', 'area', 'combo', 'gantt'].includes(type) && field('颜色主题', (
+        {['number', 'bar', 'pie', 'line', 'area', 'combo', 'gantt'].includes(type) && field(t('颜色主题'), (
           <select data-widget-theme value={theme} onChange={(e) => setTheme(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-            <option value="default">默认蓝</option>
-            <option value="ocean">海洋蓝</option>
-            <option value="sunset">日落橙</option>
-            <option value="forest">森林绿</option>
+            <option value="default">{t('默认蓝')}</option>
+            <option value="ocean">{t('海洋蓝')}</option>
+            <option value="sunset">{t('日落橙')}</option>
+            <option value="forest">{t('森林绿')}</option>
           </select>
         ))}
 
         {type && (
           <div data-widget-preview style={{ border: '1px solid #e6e8ef', borderRadius: 10, padding: 12, background: '#fafbfd', marginTop: 4 }}>
-            <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 8, fontWeight: 600 }}>实时预览</div>
+            <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 8, fontWeight: 600 }}>{t('实时预览')}</div>
             <PreviewPane type={type} data={preview} loading={previewLoading} error={previewErr} decimals={decimals} theme={theme} />
           </div>
         )}
@@ -770,7 +771,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
         <button data-widget-save disabled={!canSave}
           onClick={() => onSave(type, title.trim() || WIDGET_TYPES.find((t) => t.type === type)?.label || '', buildConfig())}
           style={{ marginTop: 18, width: '100%', padding: 11, borderRadius: 9, border: 'none', background: canSave ? '#4f6ef7' : '#c3c8d4', color: '#fff', cursor: canSave ? 'pointer' : 'default', fontSize: 14, fontWeight: 600 }}>
-          {isEdit ? '保存' : '添加'}
+          {isEdit ? t('保存') : t('添加')}
         </button>
       </div>
     </div>

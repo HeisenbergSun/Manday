@@ -7,8 +7,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useItems, useToast } from '../store';
 import { api } from '../api';
+import { t } from '../i18n';
 
-const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEK = [t('一'), t('二'), t('三'), t('四'), t('五'), t('六'), t('日')];
 
 const navBtn: React.CSSProperties = {
   width: 28, height: 28, borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
@@ -124,7 +125,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
       useToast.getState().toast(`已移至 ${dayKey}`, 'success');
     } catch {
       store.patchItem(draggingId, { values: { ...(item as any).values, [dateCol.id]: prev } } as any);
-      useToast.getState().toast('移动失败，已回滚', 'error');
+      useToast.getState().toast(t('移动失败，已回滚'), 'error');
     }
     setDraggingId(null);
   }, [draggingId, dateCol]);
@@ -177,7 +178,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             setCursor({ y: d.getFullYear(), m: d.getMonth() });
             setWeekOffset(0);
             setSelected(todayKey);
-          }} style={{ ...navBtn, width: 'auto', padding: '4px 10px', fontSize: 12 }}>今天</button>
+          }} style={{ ...navBtn, width: 'auto', padding: '4px 10px', fontSize: 12 }}>{t('今天')}</button>
           <span style={{ fontSize: 12, color: '#7a7f8c', marginLeft: 'auto' }}>
             按「{dateCol.name}」列展示 · 共 {totalCount} 条目 · 拖拽条目可改日期
           </span>
@@ -250,7 +251,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                   </div>
                   <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
                     {list.length === 0 ? (
-                      <div style={{ color: '#a0a4b1', fontSize: 11, textAlign: 'center', padding: '12px 0' }}>无条目</div>
+                      <div style={{ color: '#a0a4b1', fontSize: 11, textAlign: 'center', padding: '12px 0' }}>{t('无条目')}</div>
                     ) : list.map((it) => (
                       <div key={it.id} data-cal-item={it.id}
                         draggable
@@ -277,7 +278,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             <b style={{ fontSize: 14 }}>{selected}（{selItems.length}）</b>
             <button onClick={() => setSelected(null)} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
           </div>
-          {selItems.length === 0 && <div style={{ color: '#7a7f8c', fontSize: 13 }}>这一天没有条目</div>}
+          {selItems.length === 0 && <div style={{ color: '#7a7f8c', fontSize: 13 }}>{t('这一天没有条目')}</div>}
           {selItems.map((it) => (
             <div key={it.id} data-cal-item={it.id}
               draggable

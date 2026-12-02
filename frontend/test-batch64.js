@@ -56,9 +56,13 @@ const assert = (c, m) => { if (!c) { errors.push(m); console.log('  ❌ ' + m); 
   assert(en.text.includes('Table') && en.text.includes('Board'), 'S3d 视图栏显示 Table / Board（英文）');
   assert(!en.text.includes('表格') && !en.text.includes('看板'), 'S3e 中文视图名「表格/看板」已消失');
 
-  // S4 切回中文（设置面板仍打开，直接点中文）
+  // S4 切回中文（S3 已 reload，菜单关闭，需重新打开）
+  await page.evaluate(() => document.querySelector('[data-user-menu-btn]')?.click());
+  await sleep(500);
+  await page.evaluate(() => document.querySelector('[data-menu-item="settings"]')?.click());
+  await sleep(500);
   await page.evaluate(() => document.querySelector('[data-lang="zh"]')?.click());
-  await sleep(800);
+  await sleep(3500);
   const zh2 = await page.evaluate(() => document.body.textContent);
   assert(zh2.includes('工作台') && zh2.includes('表格'), 'S4 切回中文恢复「工作台/表格」');
 

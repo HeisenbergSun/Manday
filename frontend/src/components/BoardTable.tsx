@@ -12,67 +12,68 @@ import { AutomationPanel } from './AutomationPanel';
 import { parseWorkbook, mapHeaders, convertRow, inferType, type ImportCol } from '../importExcel';
 import { loadCompanyUsers } from '../people';
 import * as XLSX from 'xlsx';
+import { t } from '../i18n';
 
 /** 列类型的中文展示名 */
-const typeLabel = (t: string) => ({ text: '文本', status: '状态', people: '人员', date: '日期', number: '数字', checkbox: '勾选', dropdown: '多选', formula: '公式', mirror: '镜像', dependency: '前置', attachment: '附件', rating: '星级', tags: '标签', longtext: '长文本' } as Record<string, string>)[t] ?? t;
+const typeLabel = (type: string) => ({ text: t('文本'), status: t('状态'), people: t('人员'), date: t('日期'), number: t('数字'), checkbox: t('勾选'), dropdown: t('多选'), formula: t('公式'), mirror: t('镜像'), dependency: t('前置'), attachment: t('附件'), rating: t('星级'), tags: t('标签'), longtext: t('长文本') } as Record<string, string>)[type] ?? type;
 
 /** 按列类型给出可用操作符（细化筛选：日期快捷/时间段、数值范围、选项列预选） */
 const FILTER_OPS: Record<string, { value: FilterOperator; label: string }[]> = {
   date: [
-    { value: 'is_today', label: '是今天' },
-    { value: 'is_this_week', label: '本周' },
-    { value: 'is_this_month', label: '本月' },
+    { value: 'is_today', label: t('是今天') },
+    { value: 'is_this_week', label: t('本周') },
+    { value: 'is_this_month', label: t('本月') },
     { value: 'is_last_7_days', label: '过去 7 天' },
     { value: 'is_last_30_days', label: '过去 30 天' },
-    { value: 'is_past', label: '已过期' },
-    { value: 'is_future', label: '未到期' },
-    { value: 'between', label: '时间段内' },
-    { value: 'equals', label: '等于' },
-    { value: 'not_equals', label: '不等于' },
-    { value: 'empty', label: '为空' },
-    { value: 'not_empty', label: '非空' },
+    { value: 'is_past', label: t('已过期') },
+    { value: 'is_future', label: t('未到期') },
+    { value: 'between', label: t('时间段内') },
+    { value: 'equals', label: t('等于') },
+    { value: 'not_equals', label: t('不等于') },
+    { value: 'empty', label: t('为空') },
+    { value: 'not_empty', label: t('非空') },
   ],
   number: [
-    { value: 'equals', label: '等于' },
-    { value: 'not_equals', label: '不等于' },
-    { value: 'gt', label: '大于' },
+    { value: 'equals', label: t('等于') },
+    { value: 'not_equals', label: t('不等于') },
+    { value: 'gt', label: t('大于') },
     { value: 'gte', label: '≥' },
-    { value: 'lt', label: '小于' },
+    { value: 'lt', label: t('小于') },
     { value: 'lte', label: '≤' },
-    { value: 'between', label: '范围内' },
-    { value: 'empty', label: '为空' },
-    { value: 'not_empty', label: '非空' },
+    { value: 'between', label: t('范围内') },
+    { value: 'empty', label: t('为空') },
+    { value: 'not_empty', label: t('非空') },
   ],
   status: [
-    { value: 'equals', label: '等于' },
-    { value: 'not_equals', label: '不等于' },
-    { value: 'contains', label: '包含' },
-    { value: 'not_contains', label: '不包含' },
-    { value: 'empty', label: '为空' },
-    { value: 'not_empty', label: '非空' },
+    { value: 'equals', label: t('等于') },
+    { value: 'not_equals', label: t('不等于') },
+    { value: 'contains', label: t('包含') },
+    { value: 'not_contains', label: t('不包含') },
+    { value: 'empty', label: t('为空') },
+    { value: 'not_empty', label: t('非空') },
   ],
   dropdown: [
-    { value: 'equals', label: '等于' },
-    { value: 'not_equals', label: '不等于' },
-    { value: 'contains', label: '包含' },
-    { value: 'not_contains', label: '不包含' },
-    { value: 'empty', label: '为空' },
-    { value: 'not_empty', label: '非空' },
+    { value: 'equals', label: t('等于') },
+    { value: 'not_equals', label: t('不等于') },
+    { value: 'contains', label: t('包含') },
+    { value: 'not_contains', label: t('不包含') },
+    { value: 'empty', label: t('为空') },
+    { value: 'not_empty', label: t('非空') },
   ],
   people: [
-    { value: 'equals', label: '等于' },
-    { value: 'not_equals', label: '不等于' },
-    { value: 'empty', label: '为空' },
-    { value: 'not_empty', label: '非空' },
+    { value: 'equals', label: t('等于') },
+    { value: 'not_equals', label: t('不等于') },
+    { value: 'empty', label: t('为空') },
+    { value: 'not_empty', label: t('非空') },
   ],
 };
 const TEXT_FILTER_OPS: { value: FilterOperator; label: string }[] = [
-  { value: 'contains', label: '包含' },
-  { value: 'not_contains', label: '不包含' },
-  { value: 'equals', label: '等于' },
-  { value: 'not_equals', label: '不等于' },
-  { value: 'empty', label: '为空' },
-  { value: 'not_empty', label: '非空' },
+  { value: 'contains', label: t('包含') },
+  { value: 'not_contains', label: t('不包含') },
+  { value: 'equals', label: t('等于') },
+  { value: 'not_equals', label: t('不等于') },
+  { value: 'empty', label: t('为空') },
+  { value: 'not_empty', label: t('非空') },
 ];
 function operatorsFor(colType: string): { value: FilterOperator; label: string }[] {
   return FILTER_OPS[colType] ?? TEXT_FILTER_OPS;
@@ -86,7 +87,7 @@ function needsValue(op: FilterOperator): boolean {
 }
 
 /** 成员与权限管理弹窗：列表 + 改角色 + 移除 + 添加公司内用户 */
-const ROLE_LABEL: Record<string, string> = { owner: '负责人', editor: '可编辑', viewer: '只读', guest: '访客' };
+const ROLE_LABEL: Record<string, string> = { owner: t('负责人'), editor: t('可编辑'), viewer: t('只读'), guest: t('访客') };
 function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: () => void; flash: (s: string) => void }) {
   const [members, setMembers] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -106,7 +107,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
       await api.addMember(boardId, pickUser, pickRole);
       setPickUser('');
       await load();
-      flash('已添加成员');
+      flash(t('已添加成员'));
     } catch (e) { flash(`添加失败：${(e as Error).message}`); }
     finally { setBusy(false); }
   };
@@ -124,7 +125,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
     try {
       await api.removeMember(boardId, m.id);
       await load();
-      flash('已移除成员');
+      flash(t('已移除成员'));
     } catch (e) { flash(`移除成员失败：${(e as Error).message}`); }
   };
 
@@ -135,7 +136,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
     <div data-members-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 60, background: '#fff', borderRadius: 12,
       boxShadow: '0 8px 30px rgba(20,30,70,.15)', padding: 16, width: 380 }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-        <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="users" size={15} color="#4f6ef7" />成员与权限</b>
+        <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="users" size={15} color="#4f6ef7" />{t('成员与权限')}</b>
         <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
       </div>
       {members.map((m) => (
@@ -143,7 +144,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
           <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#579bfc', color: '#fff', fontSize: 11,
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{(m.name || '?')[0]}</div>
           <div style={{ flex: 1 }}>
-            <div>{m.name} {m.is_owner && <span style={{ fontSize: 11, color: '#b8860b' }}>（负责人）</span>}</div>
+            <div>{m.name} {m.is_owner && <span style={{ fontSize: 11, color: '#b8860b' }}>{t('（负责人）')}</span>}</div>
             <div style={{ fontSize: 11, color: '#a0a4b1' }}>{m.email}</div>
           </div>
           {m.is_owner ? (
@@ -154,17 +155,17 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
                 style={{ padding: '4px 6px', borderRadius: 7, border: '1px solid #e6e8ef', fontSize: 12 }}>
                 {['editor', 'viewer', 'guest', 'owner'].map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
               </select>
-              <button onClick={() => remove(m)} title="移除"
+              <button onClick={() => remove(m)} title={t('移除')}
                 style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
             </>
           )}
         </div>
       ))}
-      <b style={{ fontSize: 13, display: 'block', marginTop: 12 }}>添加成员</b>
+      <b style={{ fontSize: 13, display: 'block', marginTop: 12 }}>{t('添加成员')}</b>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
         <select value={pickUser} onChange={(e) => setPickUser(e.target.value)}
           style={{ flex: 1, padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-          <option value="">选择公司内成员…</option>
+          <option value="">{t('选择公司内成员…')}</option>
           {candidates.map((u) => <option key={u.id} value={u.id}>{u.name}（{u.email}）</option>)}
         </select>
         <select value={pickRole} onChange={(e) => setPickRole(e.target.value)}
@@ -172,7 +173,7 @@ function MembersModal({ boardId, onClose, flash }: { boardId: string; onClose: (
           {['editor', 'viewer', 'guest'].map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </select>
         <button onClick={add} disabled={busy || !pickUser}
-          style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: pickUser ? '#4f6ef7' : '#c5c9d4', color: '#fff', cursor: 'pointer', fontSize: 13 }}>添加</button>
+          style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: pickUser ? '#4f6ef7' : '#c5c9d4', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
       </div>
     </div>
   );
@@ -280,12 +281,12 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     if (busy) return;
     setBusy(true);
     const presets = [
-      { name: '表格', viewType: 'table', config: {} },
-      { name: '看板', viewType: 'kanban', config: {} },
-      { name: '日历', viewType: 'calendar', config: {} },
-      { name: '甘特', viewType: 'gantt', config: {} },
+      { name: t('表格'), viewType: 'table', config: {} },
+      { name: t('看板'), viewType: 'kanban', config: {} },
+      { name: t('日历'), viewType: 'calendar', config: {} },
+      { name: t('甘特'), viewType: 'gantt', config: {} },
       { name: 'Workload', viewType: 'workload', config: {} },
-      { name: '分析', viewType: 'insights', config: {} },
+      { name: t('分析'), viewType: 'insights', config: {} },
     ];
     try {
       for (const p of presets) {
@@ -293,13 +294,13 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         await api.createView(boardId, p.name, p.viewType, p.config);
       }
       await loadViews();
-      flash('已套用预设视图集');
-    } catch { flash('套用预设视图集失败'); } finally { setBusy(false); }
+      flash(t('已套用预设视图集'));
+    } catch { flash(t('套用预设视图集失败')); } finally { setBusy(false); }
   };
 
   /** 表头点击排序：锁定视图不可改配置；点击即切回自由排序（脱离视图） */
   const onSortChange = (field: string) => {
-    if (activeViewId && views.find((v) => v.id === activeViewId)?.locked) { flash('该视图已被负责人锁定，配置不可修改'); return; }
+    if (activeViewId && views.find((v) => v.id === activeViewId)?.locked) { flash(t('该视图已被负责人锁定，配置不可修改')); return; }
     if (activeViewId) setActiveViewId(null);
     if (sortBy === field) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     else { setSortBy(field); setSortDir('asc'); }
@@ -389,7 +390,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   }, [gridRows, peopleFilter, peopleCol, searchQuery]);
 
   const flash = (msg: string, kind?: 'info' | 'success' | 'error') => {
-    useToast.getState().toast(msg, kind ?? (msg.startsWith('已') ? 'success' : 'info'));
+    useToast.getState().toast(msg, kind ?? (msg.startsWith(t('已')) ? 'success' : 'info'));
   };
 
   /** 新建条目：后端落库后乐观插入到表格顶部 */
@@ -397,7 +398,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     if (creating) return;
     setCreating(true);
     try {
-      const it: any = await api.createItem(boardId, '新条目');
+      const it: any = await api.createItem(boardId, t('新条目'));
       addItem({ id: it.id, group_id: it.group_id, name: it.name, version: it.version, values: {} });
       flash('已新建条目，单击"条目"单元格重命名');
     } catch (e) {
@@ -410,7 +411,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   /** 选中行批量删除 → 回收站可恢复 */
   const deleteSelected = useCallback(async () => {
     const sel = [...selectedIds];
-    if (!sel.length) { flash('先勾选要删除的行（左侧复选框）'); return; }
+    if (!sel.length) { flash(t('先勾选要删除的行（左侧复选框）')); return; }
     if (!confirm(`把选中的 ${sel.length} 行移入回收站？`)) return;
     try {
       await api.softDelete(sel);
@@ -427,7 +428,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     if (busy) return;
     setBusy(true);
     try {
-      for (const [name, type] of [['负责人', 'people'], ['状态', 'status'], ['截止日期', 'date']] as const) {
+      for (const [name, type] of [[t('负责人'), 'people'], [t('状态'), 'status'], [t('截止日期'), 'date']] as const) {
         try { await api.addColumn(boardId, name, type); } catch { /* 已存在同名列则跳过 */ }
       }
       await reloadBoard();
@@ -510,11 +511,11 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           try {
             const { version } = await api.updateCell(row.id, field, value, fresh.version);
             applyPatch(row.id, field, value, version);
-            flash('该行已被他人修改，已自动合并保存');
+            flash(t('该行已被他人修改，已自动合并保存'));
             return true;
           } catch { /* 走刷新兜底 */ }
         }
-        flash('该行已被他人修改，正在加载最新内容…');
+        flash(t('该行已被他人修改，正在加载最新内容…'));
         await reloadBoard();
         return false;
       } else if (String(err.message ?? err).includes('FORBIDDEN')) {
@@ -543,7 +544,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         } catch { /* 跳过失败行 */ }
       }
       if (synced) {
-        const colName = columns.find((c: any) => c.id === field)?.name ?? '该列';
+        const colName = columns.find((c: any) => c.id === field)?.name ?? t('该列');
         flash(`已同步「${colName}」到 ${synced} 个选中行`);
       }
     }
@@ -551,7 +552,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
 
   /** 拖拽排序落库 */
   const saveOrder = useCallback(async (orders: { id: string; position: number }[]) => {
-    try { await api.reorderItems(orders); flash('排序已保存'); }
+    try { await api.reorderItems(orders); flash(t('排序已保存')); }
     catch (e) { flash(`排序保存失败：${(e as Error).message}`); await reloadBoard(); }
   }, [reloadBoard]);
 
@@ -570,11 +571,11 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   const toggleDoneLabel = useCallback(async (col: any, label: string) => {
     const cur = doneLabelsOf(col.settings);
     const next = cur.has(label) ? [...cur].filter((l) => l !== label) : [...cur, label];
-    if (!next.length) { flash('至少保留一个完成语义标签'); return; }
+    if (!next.length) { flash(t('至少保留一个完成语义标签')); return; }
     try {
       await api.updateColumnSettings(boardId, col.id, { ...(col.settings ?? {}), doneLabels: next });
       await reloadBoard();
-      flash(`「${label}」${cur.has(label) ? '不再算作' : '已设为'}完成状态`);
+      flash(`「${label}」${cur.has(label) ? t('不再算作') : t('已设为')}完成状态`);
     } catch (e) { flash(`修改失败：${(e as Error).message}`); }
   }, [boardId, reloadBoard]);
 
@@ -645,7 +646,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
   /** 批量改状态（P0-4）：选中 ≥3 行时底部工具条，逐行 LWW 写入 */
   const statusCol = useMemo(() => columns.find((c: any) => c.type === 'status'), [columns]);
   // P2-2：示例条目（名称以「示例：」开头）可一键删除
-  const sampleIds = useMemo(() => gridRows.filter((r) => r.name.startsWith('示例：')).map((r) => r.id), [gridRows]);
+  const sampleIds = useMemo(() => gridRows.filter((r) => r.name.startsWith(t('示例：'))).map((r) => r.id), [gridRows]);
   const removeSamples = useCallback(async () => {
     if (!sampleIds.length) return;
     if (!confirm(`删除 ${sampleIds.length} 条示例条目？（可在回收站找回）`)) return;
@@ -696,7 +697,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
 
   /** #58 Excel 导出（xlsx）：有筛选时仅导出筛选后行 */
   const exportXLSX = useCallback(() => {
-    const headers = ['条目', ...columns.map((c: any) => c.name)];
+    const headers = [t('条目'), ...columns.map((c: any) => c.name)];
     const dataRows = exportRows().map(rowToCells);
     const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
     ws['!cols'] = [{ wch: 28 }, ...columns.map(() => ({ wch: 16 }))];
@@ -712,7 +713,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
     try {
       const buf = await file.arrayBuffer();
       const sheet = parseWorkbook(buf);
-      if (!sheet.rows.length) { flash('导入失败：表格无数据行'); return; }
+      if (!sheet.rows.length) { flash(t('导入失败：表格无数据行')); return; }
       const cols: ImportCol[] = columns.map((c: any) => ({ id: c.id, name: c.name, type: c.type, settings: c.settings }));
       const headerMap = mapHeaders(sheet.headers, cols);
       setImportPreview({ fileName: file.name, sheet, headerMap });
@@ -758,7 +759,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             if (r?.version) ver = r.version;
           }
           okRows.push(converted.name);
-        } catch (e) { failRows.push(`${row['条目'] ?? row['名称'] ?? row['任务'] ?? '?'}：${(e as Error).message}`); }
+        } catch (e) { failRows.push(`${row[t('条目')] ?? row[t('名称')] ?? row[t('任务')] ?? '?'}：${(e as Error).message}`); }
       }
       await reloadBoard();
       flash(`导入完成：成功 ${okRows.length} 条${failRows.length ? `，失败 ${failRows.length} 条` : ''}`);
@@ -777,7 +778,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff',
             cursor: creating ? 'wait' : 'pointer', fontSize: 13, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="plus" size={15} color="#fff" strokeWidth={2.2} />
-          {creating ? '创建中…' : '新建条目'}
+          {creating ? t('创建中…') : t('新建条目')}
         </button>
         <button onClick={() => { setSearchOpen((v) => !v); if (searchOpen) setSearchQuery(''); }}
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: searchOpen ? '#e5eaff' : '#fff',
@@ -787,7 +788,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         </button>
         {searchOpen && (
           <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="搜索此 Board 的条目…" data-board-search
+            placeholder={t('搜索此 Board 的条目…')} data-board-search
             onKeyDown={(e) => { if (e.key === 'Escape') { setSearchOpen(false); setSearchQuery(''); } }}
             style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #4f6ef7', fontSize: 13, width: 220, outline: 'none' }} />
         )}
@@ -801,7 +802,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           <div data-people-filter style={{ position: 'absolute', top: 48, left: 150, zIndex: 50, background: '#fff', borderRadius: 10,
             boxShadow: '0 8px 28px rgba(20,30,70,.16)', padding: 6, minWidth: 150, fontSize: 13, border: '1px solid #eef0f5' }}>
             <div onClick={() => { setPeopleFilter(''); setPeopleFilterOpen(false); }}
-              style={{ padding: '7px 10px', borderRadius: 7, cursor: 'pointer', color: peopleFilter ? '#33333f' : '#4f6ef7' }}>全部成员</div>
+              style={{ padding: '7px 10px', borderRadius: 7, cursor: 'pointer', color: peopleFilter ? '#33333f' : '#4f6ef7' }}>{t('全部成员')}</div>
             {companyUsers.map((u) => (
               <div key={u.id} onClick={() => { setPeopleFilter(u.id); setPeopleFilterOpen(false); }}
                 style={{ padding: '7px 10px', borderRadius: 7, cursor: 'pointer', color: peopleFilter === u.id ? '#4f6ef7' : '#33333f' }}>
@@ -820,7 +821,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           <div data-filter-popover style={{ position: 'absolute', top: 48, left: 230, zIndex: 50, background: '#fff', borderRadius: 10,
             boxShadow: '0 8px 28px rgba(20,30,70,.16)', padding: 12, minWidth: 460, border: '1px solid #eef0f5' }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-              <b style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="filter" size={14} color="#4f6ef7" />筛选条件</b>
+              <b style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="filter" size={14} color="#4f6ef7" />{t('筛选条件')}</b>
               <button onClick={() => setFilterOpen(false)} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 15, color: '#7a7f8c', lineHeight: 1 }}>✕</button>
             </div>
             {tableFilters.map((f) => {
@@ -849,7 +850,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                     updateTableFilter(f.id, { columnId: ncid, operator: defaultOperatorFor(nt), value: '', value2: undefined });
                   }}
                     style={{ flex: 1, padding: '5px 6px', borderRadius: 6, border: '1px solid #e6e8ef', fontSize: 12, minWidth: 0 }}>
-                    <option value="name">条目</option>
+                    <option value="name">{t('条目')}</option>
                     {columns.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                   <select data-filter-pop-op value={f.operator} onChange={(e) => updateTableFilter(f.id, { operator: e.target.value as FilterOperator })}
@@ -860,7 +861,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                   {showVal && !isBetween && presetOptions && (
                     <select data-filter-pop-val value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })}
                       style={cellStyle}>
-                      <option value="">— 选择 —</option>
+                      <option value="">{t('— 选择 —')}</option>
                       {presetOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       {f.value && !presetOptions.some((o) => o.value === f.value) && <option value={f.value}>{f.value}</option>}
                     </select>
@@ -869,30 +870,30 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                     <input data-filter-pop-val type="date" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} style={cellStyle} />
                   )}
                   {showVal && !isBetween && !presetOptions && isNum && (
-                    <input data-filter-pop-val type="number" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder="数值" style={cellStyle} />
+                    <input data-filter-pop-val type="number" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder={t('数值')} style={cellStyle} />
                   )}
                   {showVal && !isBetween && !presetOptions && !isDate && !isNum && (
-                    <input data-filter-pop-val value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder="值" style={cellStyle} />
+                    <input data-filter-pop-val value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder={t('值')} style={cellStyle} />
                   )}
                   {showVal && isBetween && (
                     <>
                       {isDate
                         ? <input data-filter-pop-val type="date" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} style={{ ...cellStyle, width: 118 }} />
-                        : <input data-filter-pop-val type="number" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder="从" style={{ ...cellStyle, width: 78 }} />}
+                        : <input data-filter-pop-val type="number" value={f.value} onChange={(e) => updateTableFilter(f.id, { value: e.target.value })} placeholder={t('从')} style={{ ...cellStyle, width: 78 }} />}
                       <span style={{ fontSize: 11, color: '#a0a4b1' }}>~</span>
                       {isDate
                         ? <input data-filter-pop-val2 type="date" value={f.value2 ?? ''} onChange={(e) => updateTableFilter(f.id, { value2: e.target.value })} style={{ ...cellStyle, width: 118 }} />
-                        : <input data-filter-pop-val2 type="number" value={f.value2 ?? ''} onChange={(e) => updateTableFilter(f.id, { value2: e.target.value })} placeholder="到" style={{ ...cellStyle, width: 78 }} />}
+                        : <input data-filter-pop-val2 type="number" value={f.value2 ?? ''} onChange={(e) => updateTableFilter(f.id, { value2: e.target.value })} placeholder={t('到')} style={{ ...cellStyle, width: 78 }} />}
                     </>
                   )}
                   <button data-filter-pop-remove onClick={() => removeTableFilter(f.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#e2445c', fontSize: 14, lineHeight: 1 }}>✕</button>
                 </div>
               );
             })}
-            {tableFilters.length === 0 && <div style={{ fontSize: 12, color: '#a0a4b1', padding: '4px 0 8px' }}>还没有筛选条件，点下方添加</div>}
+            {tableFilters.length === 0 && <div style={{ fontSize: 12, color: '#a0a4b1', padding: '4px 0 8px' }}>{t('还没有筛选条件，点下方添加')}</div>}
             <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
               <button data-filter-pop-add onClick={addTableFilter} style={{ padding: '5px 12px', borderRadius: 6, border: '1px dashed #4f6ef7', background: '#f5f7ff', color: '#4f6ef7', cursor: 'pointer', fontSize: 12 }}>＋ 添加条件</button>
-              {tableFilters.length > 0 && <button data-filter-pop-clear onClick={clearTableFilters} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: 'none', color: '#7a7f8c', cursor: 'pointer', fontSize: 12 }}>清除全部</button>}
+              {tableFilters.length > 0 && <button data-filter-pop-clear onClick={clearTableFilters} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: 'none', color: '#7a7f8c', cursor: 'pointer', fontSize: 12 }}>{t('清除全部')}</button>}
             </div>
           </div>
         )}
@@ -911,40 +912,40 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               </div>
             )}
             {isOwner && (<>
-            <b style={{ fontSize: 13 }}>新增列</b>
+            <b style={{ fontSize: 13 }}>{t('新增列')}</b>
             <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-              <input value={newColName} onChange={(e) => setNewColName(e.target.value)} placeholder="列名"
+              <input value={newColName} onChange={(e) => setNewColName(e.target.value)} placeholder={t('列名')}
                 style={{ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
               <select value={newColType} onChange={(e) => setNewColType(e.target.value)}
                 style={{ padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                <option value="text">文本</option>
-                <option value="status">状态</option>
-                <option value="people">人员</option>
-                <option value="date">日期</option>
-                <option value="number">数字</option>
-                <option value="checkbox">勾选</option>
-                <option value="formula">公式</option>
-                <option value="mirror">镜像</option>
-                <option value="dependency">前置任务</option>
-                <option value="attachment">附件</option>
-                <option value="rating">星级</option>
-                <option value="tags">标签</option>
-                <option value="longtext">长文本</option>
+                <option value="text">{t('文本')}</option>
+                <option value="status">{t('状态')}</option>
+                <option value="people">{t('人员')}</option>
+                <option value="date">{t('日期')}</option>
+                <option value="number">{t('数字')}</option>
+                <option value="checkbox">{t('勾选')}</option>
+                <option value="formula">{t('公式')}</option>
+                <option value="mirror">{t('镜像')}</option>
+                <option value="dependency">{t('前置任务')}</option>
+                <option value="attachment">{t('附件')}</option>
+                <option value="rating">{t('星级')}</option>
+                <option value="tags">{t('标签')}</option>
+                <option value="longtext">{t('长文本')}</option>
               </select>
               {newColType === 'formula' && (
                 <input value={newColFormula} onChange={(e) => setNewColFormula(e.target.value)} data-newcol-formula
-                  placeholder="{列名} 引用列，支持 + - * / 比较(> < = !=) IF/AND/OR/SWITCH CONCATENATE/DAYS/FORMAT_DATE SUM/AVG/COUNT/ROUND/ABS"
+                  placeholder={t('{列名} 引用列，支持 + - * / 比较(> < = !=) IF/AND/OR/SWITCH CONCATENATE/DAYS/FORMAT_DATE SUM/AVG/COUNT/ROUND/ABS')}
                   style={{ flex: 1.4, padding: '7px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
               )}
               {newColType === 'mirror' && (
                 <select value={newColMirrorBoard} onChange={(e) => setNewColMirrorBoard(e.target.value)} data-newcol-mirror
                   style={{ padding: '7px 8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-                  <option value="">连接看板…</option>
+                  <option value="">{t('连接看板…')}</option>
                   {boardOptions.filter((b) => b.id !== boardId).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               )}
               <button onClick={addColumn} disabled={busy || !newColName.trim() || (newColType === 'formula' && !newColFormula.trim()) || (newColType === 'mirror' && !newColMirrorBoard)}
-                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>添加</button>
+                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
             </div>
             </>)}
             <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>现有列{isOwner ? '（✕ 删除 · 编辑/查看权限二选一）' : ''}</b>
@@ -963,18 +964,18 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                       const chip = soften(l.color) ?? '#d0d4e0';
                       return <span key={l.label}
                         onClick={(e) => { if (!isOwner) return; e.shiftKey ? toggleDoneLabel(c, l.label) : toggleLabelInactive(c, l.label); }}
-                        onDoubleClick={() => { if (!isOwner) return; const v = prompt('重命名标签', l.label); if (v && v.trim() && v.trim() !== l.label) renameColumnOption(c, l.label, v.trim()); }}
-                        title={isOwner ? (inactive ? '已停用，点恢复' : '点击停用标签 · 双击重命名 · 点色块换色 · Shift+点设完成') : '仅负责人可修改标签'}
+                        onDoubleClick={() => { if (!isOwner) return; const v = prompt(t('重命名标签'), l.label); if (v && v.trim() && v.trim() !== l.label) renameColumnOption(c, l.label, v.trim()); }}
+                        title={isOwner ? (inactive ? t('已停用，点恢复') : '点击停用标签 · 双击重命名 · 点色块换色 · Shift+点设完成') : t('仅负责人可修改标签')}
                         style={{ cursor: isOwner ? 'pointer' : 'default', fontSize: 11, padding: '1px 7px', borderRadius: 10,
                           background: `${chip}22`, color: inactive ? UI.textFaint : chip,
                           textDecoration: inactive ? 'line-through' : 'none',
                           border: isDone ? `1px solid ${TAG.done}` : 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                         {isOwner && <span data-option-color onClick={(e) => { e.stopPropagation(); setOptionColor(c, l.label, OPTION_COLORS[(OPTION_COLORS.indexOf(l.color) + 1) % OPTION_COLORS.length] ?? '#579bfc'); }}
-                          title="点击换色" style={{ width: 8, height: 8, borderRadius: '50%', background: chip, flexShrink: 0, cursor: 'pointer' }} />}
-                        {l.label}{isDone ? ' ✓' : ''}</span>;
+                          title={t('点击换色')} style={{ width: 8, height: 8, borderRadius: '50%', background: chip, flexShrink: 0, cursor: 'pointer' }} />}
+                        {l.label}{isDone ? t(' ✓') : ''}</span>;
                     })}
                     {isOwner && (
-                      <input data-option-input={c.id} placeholder="＋ 新标签" onKeyDown={(e) => {
+                      <input data-option-input={c.id} placeholder={t('＋ 新标签')} onKeyDown={(e) => {
                         if (e.key === 'Enter') { addColumnOption(c, (e.target as HTMLInputElement).value); (e.target as HTMLInputElement).value = ''; }
                       }} style={{ width: 66, padding: '1px 6px', borderRadius: 10, border: '1px dashed #b5bac8', fontSize: 11 }} />
                     )}
@@ -985,13 +986,13 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                     {(c.settings?.options ?? []).map((o: any) => {
                       const label = o?.label ?? o;
                       return <span key={label} data-option-chip={label}
-                        onDoubleClick={() => { if (!isOwner) return; const v = prompt('重命名选项', label); if (v && v.trim() && v.trim() !== label) renameColumnOption(c, label, v.trim()); }}
-                        title={isOwner ? '预置选项（双击重命名 · 点击 × 删除）' : '预置选项'}
+                        onDoubleClick={() => { if (!isOwner) return; const v = prompt(t('重命名选项'), label); if (v && v.trim() && v.trim() !== label) renameColumnOption(c, label, v.trim()); }}
+                        title={isOwner ? t('预置选项（双击重命名 · 点击 × 删除）') : t('预置选项')}
                         style={{ fontSize: 11, padding: '1px 7px', borderRadius: 10, background: '#eef1fe', color: '#4f6ef7',
                           display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         {label}
                         {isOwner && <span data-option-remove onClick={() => removeColumnOption(c, label)}
-                          style={{ color: '#a0a4b1', fontWeight: 700, cursor: 'pointer', padding: '0 2px' }}>×</span>}
+                          style={{ color: '#a0a4b1', fontWeight: 700, cursor: 'pointer', padding: '0 2px' }}>{t('×')}</span>}
                       </span>;
                     })}
                     {isOwner && (
@@ -1005,17 +1006,17 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                   <>
                     <select data-col-editperm={c.id} value={ep === 'owner' ? 'owner' : 'all'}
                       onChange={(e) => setColumnPerm(c, 'edit', e.target.value as 'all' | 'owner')}
-                      title="列级权限：谁可以编辑这一列（与限制查看互斥）"
+                      title={t('列级权限：谁可以编辑这一列（与限制查看互斥）')}
                       style={{ padding: '3px 5px', borderRadius: 7, border: '1px solid #e6e8ef', fontSize: 12 }}>
-                      <option value="all">所有人可编辑</option>
-                      <option value="owner">仅负责人编辑</option>
+                      <option value="all">{t('所有人可编辑')}</option>
+                      <option value="owner">{t('仅负责人编辑')}</option>
                     </select>
                     <select data-col-viewperm={c.id} value={vp === 'owner' ? 'owner' : 'all'}
                       onChange={(e) => setColumnPerm(c, 'view', e.target.value as 'all' | 'owner')}
-                      title="列级权限：谁可以看这一列（与限制编辑互斥）"
+                      title={t('列级权限：谁可以看这一列（与限制编辑互斥）')}
                       style={{ padding: '3px 5px', borderRadius: 7, border: '1px solid #e6e8ef', fontSize: 12 }}>
-                      <option value="all">所有人可见</option>
-                      <option value="owner">仅负责人可见</option>
+                      <option value="all">{t('所有人可见')}</option>
+                      <option value="owner">{t('仅负责人可见')}</option>
                     </select>
                     <button onClick={() => removeColumn(c.id, c.name)}
                       style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
@@ -1025,18 +1026,18 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               );
             })}
             {isOwner && (<>
-            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>分组（双击名称重命名）</b>
+            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>{t('分组（双击名称重命名）')}</b>
             {groups.map((g: any) => (
               <div key={g.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0', borderBottom: '1px solid #f0f1f5', fontSize: 13 }}>
                 <span style={{ flex: 1 }}
                   onDoubleClick={() => {
-                    const v = prompt('重命名分组', g.name);
+                    const v = prompt(t('重命名分组'), g.name);
                     if (v && v.trim() && v.trim() !== g.name) {
                       api.renameGroup(boardId, g.id, v.trim()).then(reloadBoard).catch((e) => flash(`重命名失败：${(e as Error).message}`));
                     }
                   }}
-                  title="双击重命名">{g.name}</span>
-                <button title="删除分组（条目会变为无分组）"
+                  title={t('双击重命名')}>{g.name}</span>
+                <button title={t('删除分组（条目会变为无分组）')}
                   onClick={() => {
                     if (!confirm(`删除分组「${g.name}」？组内条目将变为无分组。`)) return;
                     api.deleteGroup(boardId, g.id).then(reloadBoard).catch((e) => flash(`删除分组失败：${(e as Error).message}`));
@@ -1044,12 +1045,12 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
                   style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
               </div>
             ))}
-            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>新增分组</b>
+            <b style={{ fontSize: 13, display: 'block', marginTop: 14 }}>{t('新增分组')}</b>
             <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-              <input value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder="分组名（看板列）"
+              <input value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder={t('分组名（看板列）')}
                 style={{ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
               <button onClick={addGroup} disabled={busy || !newGroupName.trim()}
-                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>添加</button>
+                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('添加')}</button>
             </div>
             <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
               共 {groups.length} 个分组<br />
@@ -1076,7 +1077,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
             cursor: 'pointer', fontSize: 13, color: '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="download" size={15} />
-          导出 Excel{tableFilters.length ? '（筛选后）' : ''}
+          导出 Excel{tableFilters.length ? t('（筛选后）') : ''}
         </button>
         <input ref={importFileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }}
           onChange={(e) => {
@@ -1088,7 +1089,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
             cursor: importing ? 'wait' : 'pointer', fontSize: 13, color: '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icon name="upload" size={15} />
-          {importing ? '导入中…' : '导入 Excel'}
+          {importing ? t('导入中…') : '导入 Excel'}
         </button>
         <button data-views-trigger="1" onClick={() => setViewsOpen(!viewsOpen)}
           style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #e6e8ef', background: viewsOpen ? '#eef1fe' : '#fff',
@@ -1098,40 +1099,40 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
         {viewsOpen && (
           <div data-views-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 50, background: '#fff', borderRadius: 12,
             boxShadow: '0 8px 30px rgba(20,30,70,.15)', padding: 16, width: 420, maxHeight: '70vh', overflow: 'auto' }}>
-            <b style={{ fontSize: 13 }}>已保存视图</b>
-            {views.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c', margin: '8px 0' }}>还没有保存的视图——先点表头排序，再起个名字保存</div>}
+            <b style={{ fontSize: 13 }}>{t('已保存视图')}</b>
+            {views.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c', margin: '8px 0' }}>{t('还没有保存的视图——先点表头排序，再起个名字保存')}</div>}
             {views.map((v) => (
               <div key={v.id} data-view-item={v.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0',
                 borderBottom: '1px solid #f0f1f5', fontSize: 13 }}>
-                <span onClick={() => applyView(v)} title="点击应用视图"
+                <span onClick={() => applyView(v)} title={t('点击应用视图')}
                   style={{ flex: 1, cursor: 'pointer', color: activeViewId === v.id ? '#4f6ef7' : '#1f2330', fontWeight: activeViewId === v.id ? 600 : 400 }}>
                   {v.name}{v.locked ? ' ' : ''}
                   {sortBy && v.id === activeViewId ? (sortDir === 'desc' ? ' ▼' : ' ▲') : ''}
                 </span>
                 {isOwner && (
-                  <button onClick={() => setViewLock(v, !v.locked)} title={v.locked ? '解锁' : '锁定（仅负责人可改配置）'}
+                  <button onClick={() => setViewLock(v, !v.locked)} title={v.locked ? t('解锁') : t('锁定（仅负责人可改配置）')}
                     style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13 }}>{v.locked ? '' : ''}</button>
                 )}
-                <button onClick={() => setDefaultView(v)} title="设为我的默认视图"
+                <button onClick={() => setDefaultView(v)} title={t('设为我的默认视图')}
                   style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, color: '#b8860b' }}>★</button>
-                {!v.locked && <button onClick={() => removeView(v)} title="删除视图"
+                {!v.locked && <button onClick={() => removeView(v)} title={t('删除视图')}
                   style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>}
               </div>
             ))}
-            <b style={{ fontSize: 13, display: 'block', marginTop: 12 }}>保存当前排序为新视图</b>
+            <b style={{ fontSize: 13, display: 'block', marginTop: 12 }}>{t('保存当前排序为新视图')}</b>
             <button data-preset-views onClick={applyPresetViews} disabled={busy}
               style={{ marginTop: 8, width: '100%', padding: '8px 0', borderRadius: 8, border: '1px dashed #4f6ef7',
                 background: '#f5f7ff', color: '#4f6ef7', cursor: busy ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
               <Icon name="sparkle" size={14} color="#4f6ef7" /> 一键套用预设视图集（表格/看板/日历/甘特/Workload/分析）
             </button>
             <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-              <input value={newViewName} onChange={(e) => setNewViewName(e.target.value)} placeholder="视图名"
+              <input value={newViewName} onChange={(e) => setNewViewName(e.target.value)} placeholder={t('视图名')}
                 style={{ flex: 1, padding: '7px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
               <button onClick={saveView} disabled={busy || !newViewName.trim()}
-                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>保存</button>
+                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('保存')}</button>
             </div>
             <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
-              当前排序：{sortBy ? `${sortBy === 'name' ? '条目' : columns.find((c: any) => c.id === sortBy)?.name ?? sortBy} ${sortDir === 'desc' ? '降序' : '升序'}` : '未排序'}<br />
+              当前排序：{sortBy ? `${sortBy === 'name' ? t('条目') : columns.find((c: any) => c.id === sortBy)?.name ?? sortBy} ${sortDir === 'desc' ? t('降序') : t('升序')}` : t('未排序')}<br />
               锁定后仅负责人可改配置 · ★ 设为我的默认视图（只影响自己）
             </div>
           </div>
@@ -1147,7 +1148,7 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             <div style={{ fontSize: 12, color: '#7a7f8c', margin: '6px 0 10px' }}>
               共 {importPreview.sheet.rows.length} 行数据 · 确认后写入当前看板
             </div>
-            <b style={{ fontSize: 13 }}>列映射</b>
+            <b style={{ fontSize: 13 }}>{t('列映射')}</b>
             <div style={{ margin: '6px 0 12px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {importPreview.sheet.headers.filter((h) => h).map((h) => {
                 const m = importPreview.headerMap[h];
@@ -1169,11 +1170,11 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
             </table>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button data-import-cancel onClick={() => setImportPreview(null)}
-                style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>取消</button>
+                style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('取消')}</button>
               <button data-import-confirm onClick={confirmImport} disabled={importing}
                 style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff',
                   cursor: importing ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
-                {importing ? '导入中…' : `确认导入 ${importPreview.sheet.rows.length} 行`}
+                {importing ? t('导入中…') : `确认导入 ${importPreview.sheet.rows.length} 行`}
               </button>
             </div>
           </div>
@@ -1187,10 +1188,10 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
           fontSize: 13 }}>
           <span>已选 {selectedIds.size} 行</span>
           {statusCol && (
-            <select data-batch-status defaultValue="" title="批量改状态"
+            <select data-batch-status defaultValue="" title={t('批量改状态')}
               onChange={(e) => { const v = e.target.value; if (v) { batchSetStatus(v); e.target.value = ''; } }}
               style={{ padding: '4px 8px', borderRadius: 7, border: 'none', fontSize: 12 }}>
-              <option value="">改状态…</option>
+              <option value="">{t('改状态…')}</option>
               {((statusCol.settings?.labels ?? []) as any[])
                 .filter((l: any) => !((statusCol.settings?.inactiveLabels ?? []) as string[]).includes(l.label))
                 .map((l: any) => <option key={l.label} value={l.label}>{l.label}</option>)}
@@ -1283,14 +1284,14 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               try {
                 await api.deleteColumn(boardId, colId);
                 await reloadBoard();
-                flash('列已删除');
+                flash(t('列已删除'));
               } catch (e) { flash(`删除列失败：${(e as Error).message}`); }
             }}
             onDuplicateColumn={async (colId) => {
               try {
                 await api.duplicateColumn(boardId, colId);
                 await reloadBoard();
-                flash('列已复制');
+                flash(t('列已复制'));
               } catch (e) { flash(`复制列失败：${(e as Error).message}`); }
             }}
             onReorderColumn={async (order) => {
@@ -1318,35 +1319,35 @@ export function BoardTable({ boardId, onOpenItem, onSwitchView }: { boardId: str
               try {
                 await api.deleteGroup(boardId, gid);
                 await reloadBoard();
-                flash('分组已删除，条目已移至未分组');
+                flash(t('分组已删除，条目已移至未分组'));
               } catch (e) { flash(`删除分组失败：${(e as Error).message}`); }
             }}
             onDuplicateGroup={async (gid) => {
               try {
                 await api.duplicateGroup(boardId, gid);
                 await reloadBoard();
-                flash('分组已复制（含条目）');
+                flash(t('分组已复制（含条目）'));
               } catch (e) { flash(`复制分组失败：${(e as Error).message}`); }
             }}
             onDuplicateItem={async (itemId) => {
               try {
                 await api.duplicateItem(itemId);
                 await reloadBoard();
-                flash('行已复制');
+                flash(t('行已复制'));
               } catch (e) { flash(`复制行失败：${(e as Error).message}`); }
             }}
             onDeleteItem={async (itemId) => {
               try {
                 await api.softDelete([itemId]);
                 await reloadBoard();
-                flash('行已移至回收站');
+                flash(t('行已移至回收站'));
               } catch (e) { flash(`删除行失败：${(e as Error).message}`); }
             }}
             onMoveItem={async (itemId, groupId) => {
               try {
                 await api.updateItem(itemId, { groupId: groupId ?? undefined });
                 await reloadBoard();
-                flash('行已移动');
+                flash(t('行已移动'));
               } catch (e) { flash(`移动行失败：${(e as Error).message}`); }
             }}
           />
@@ -1382,19 +1383,19 @@ function BatchEditModal({ columns, onClose, onApply }: {
   return (
     <div data-batch-edit-modal onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,18,30,.4)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: 20, width: 420, maxHeight: '80vh', overflow: 'auto', boxShadow: '0 12px 40px rgba(0,0,0,.25)' }}>
-        <b style={{ fontSize: 15 }}>✎ 批量编辑</b>
-        <div style={{ fontSize: 12, color: '#7a7f8c', margin: '4px 0 14px' }}>将所选行的该列统一改为新值</div>
-        <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 4 }}>选择列</div>
+        <b style={{ fontSize: 15 }}>{t('✎ 批量编辑')}</b>
+        <div style={{ fontSize: 12, color: '#7a7f8c', margin: '4px 0 14px' }}>{t('将所选行的该列统一改为新值')}</div>
+        <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 4 }}>{t('选择列')}</div>
         <select data-batch-edit-col value={colId} onChange={(e) => { setColId(e.target.value); setValue(''); }}
           style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13, marginBottom: 12 }}>
-          <option value="">选择列…</option>
+          <option value="">{t('选择列…')}</option>
           {editableCols.map((c: any) => <option key={c.id} value={c.id}>{c.name}（{c.type}）</option>)}
         </select>
 
         {col && col.type === 'status' && (
           <select data-batch-edit-value value={value} onChange={(e) => setValue(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-            <option value="">— 清空 —</option>
+            <option value="">{t('— 清空 —')}</option>
             {((col.settings?.labels ?? []) as any[]).filter((l: any) => !((col.settings?.inactiveLabels ?? []) as string[]).includes(l.label))
               .map((l: any) => <option key={l.label} value={l.label}>{l.label}</option>)}
           </select>
@@ -1402,22 +1403,22 @@ function BatchEditModal({ columns, onClose, onApply }: {
         {col && col.type === 'dropdown' && (
           <select data-batch-edit-value value={value} onChange={(e) => setValue(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-            <option value="">— 清空 —</option>
+            <option value="">{t('— 清空 —')}</option>
             {((col.settings?.options ?? []) as any[]).map((o: any) => <option key={o.label} value={o.label}>{o.label}</option>)}
           </select>
         )}
         {col && col.type === 'people' && (
           <select data-batch-edit-value value={value} onChange={(e) => setValue(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-            <option value="">— 清空 —</option>
+            <option value="">{t('— 清空 —')}</option>
             {users.map((u: any) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
         )}
         {col && col.type === 'checkbox' && (
           <select data-batch-edit-value value={value} onChange={(e) => setValue(e.target.value)}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
-            <option value="true">是</option>
-            <option value="false">否</option>
+            <option value="true">{t('是')}</option>
+            <option value="false">{t('否')}</option>
           </select>
         )}
         {col && col.type === 'date' && (
@@ -1426,14 +1427,14 @@ function BatchEditModal({ columns, onClose, onApply }: {
         )}
         {col && ['text', 'longtext', 'number', 'tags'].includes(col.type) && (
           <input data-batch-edit-value type={col.type === 'number' ? 'number' : 'text'} value={value} onChange={(e) => setValue(e.target.value)}
-            placeholder={col.type === 'tags' ? '逗号/顿号分隔多个标签' : '输入新值'}
+            placeholder={col.type === 'tags' ? '逗号/顿号分隔多个标签' : t('输入新值')}
             style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />
         )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
-          <button onClick={onClose} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>取消</button>
+          <button onClick={onClose} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>{t('取消')}</button>
           <button data-batch-edit-apply onClick={apply} disabled={!canApply}
-            style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: canApply ? '#4f6ef7' : '#c3c8d4', color: '#fff', cursor: canApply ? 'pointer' : 'default', fontSize: 13, fontWeight: 600 }}>应用</button>
+            style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: canApply ? '#4f6ef7' : '#c3c8d4', color: '#fff', cursor: canApply ? 'pointer' : 'default', fontSize: 13, fontWeight: 600 }}>{t('应用')}</button>
         </div>
       </div>
     </div>

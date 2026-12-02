@@ -336,7 +336,7 @@ export function App() {
             setOnboarding(false);
             api.getBoard(boardId).then((d: any) => {
               setBoard(d.items ?? [], d.columns ?? [], d.groups ?? [], d.myRole);
-              setActiveBoard({ id: boardId, name: '我的第一个看板' });
+              setActiveBoard({ id: boardId, name: t('我的第一个看板') });
             }).catch(() => {});
           }} />
       )}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { useItems } from '../store';
 import { Icon } from './Icons';
+import { t } from '../i18n';
 
 /** 句子模板：每个空位是一个下拉（值映射为 trigger/action JSON） */
 type SentenceSpec = {
@@ -14,7 +15,7 @@ type SentenceSpec = {
   build: (ctx: { statusColId?: string }) => { trigger: object; action: object; name: string };
 };
 
-const STATUS_OPTIONS = ['已完成', '进行中', '未开始', '阻塞'];
+const STATUS_OPTIONS = [t('已完成'), t('进行中'), t('未开始'), t('阻塞')];
 
 function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () => void; flash: (s: string) => void }) {
   const { columns, groups } = useItems();
@@ -41,15 +42,15 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
   const fieldLabels = fieldCol ? ((fieldCol.settings?.labels ?? fieldCol.settings?.options ?? []) as any[]).map((o: any) => o?.label ?? o) : [];
 
   const whenOptions = [
-    { v: 'status_changed', label: '条目状态变为' },
-    { v: 'date_arriving', label: '条目截止日期临近' },
-    { v: 'item_created', label: '新条目被创建' },
+    { v: 'status_changed', label: t('条目状态变为') },
+    { v: 'date_arriving', label: t('条目截止日期临近') },
+    { v: 'item_created', label: t('新条目被创建') },
     { v: 'mention', label: '有人在评论里 @人' },
   ];
   const thenOptions = [
-    { v: 'notify', label: '通知相关负责人' },
-    { v: 'move_group', label: '移动到分组' },
-    { v: 'update_field', label: '修改字段' },
+    { v: 'notify', label: t('通知相关负责人') },
+    { v: 'move_group', label: t('移动到分组') },
+    { v: 'update_field', label: t('修改字段') },
   ];
 
   const create = async () => {
@@ -60,24 +61,24 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
     else if (when === 'date_arriving') { trigger = { type: 'date_arriving', days: Number(days) || 1 }; name = `截止前 ${days} 天 →`; }
     else if (when === 'item_created') { trigger = { type: 'item_created' }; name = '新条目创建 →'; }
     else { trigger = { type: 'mention', to: '@self' }; name = '被 @提及 →'; }
-    if (then === 'notify') { action = { type: 'notify', userIds: ['@assignee'] }; name += '通知负责人'; }
+    if (then === 'notify') { action = { type: 'notify', userIds: ['@assignee'] }; name += t('通知负责人'); }
     else if (then === 'move_group') {
       const g = groups.find((x: any) => x.name === group);
-      if (!g) { flash('请选择目标分组'); return; }
+      if (!g) { flash(t('请选择目标分组')); return; }
       action = { type: 'move_group', groupId: g.id }; name += `移动到「${group}」`;
     } else {
-      if (!fieldColId) { flash('请选择要修改的列'); return; }
+      if (!fieldColId) { flash(t('请选择要修改的列')); return; }
       let v: unknown = fieldValue;
       if (fieldCol?.type === 'number') v = fieldValue === '' ? '' : Number(fieldValue);
       else if (fieldCol?.type === 'checkbox') v = fieldValue === 'true';
       else if (fieldCol?.type === 'people') v = fieldValue ? [fieldValue] : [];
       else if (fieldCol?.type === 'tags') v = fieldValue ? fieldValue.split(/[,，;；]/).map((s: string) => s.trim()).filter(Boolean) : [];
-      action = { type: 'update_field', columnId: fieldColId, value: v }; name += `修改「${fieldCol?.name ?? '字段'}」`;
+      action = { type: 'update_field', columnId: fieldColId, value: v }; name += `修改「${fieldCol?.name ?? t('字段')}」`;
     }
     setBusy(true);
     try {
       await api.autoCreate(boardId, { trigger, action, name, source: 'ui-sentence' });
-      flash('自动化已创建');
+      flash(t('自动化已创建'));
       onDone();
     } catch (e) { flash(`创建失败：${(e as Error).message}`); }
     finally { setBusy(false); }
@@ -92,44 +93,44 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
 
   return (
     <div style={{ background: '#f6f7fb', borderRadius: 10, padding: 12 }}>
-      <b style={{ fontSize: 13 }}>用一句话创建自动化</b>
+      <b style={{ fontSize: 13 }}>{t('用一句话创建自动化')}</b>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 13, lineHeight: 2 }}>
-        <b>当</b>
+        <b>{t('当')}</b>
         {select(whenOptions, when, (v) => { setWhen(v); setThen(v === 'status_changed' ? 'move_group' : 'notify'); }, 'when')}
         {when === 'status_changed' && <>
           {select(statusLabels.length ? statusLabels.map((l) => ({ v: l, label: l })) : STATUS_OPTIONS.map((l) => ({ v: l, label: l })),
             to, setTo, 'status')}
-          <span>时，</span>
+          <span>{t('时，')}</span>
         </>}
         {when === 'date_arriving' && <>
           <input data-sentence-days type="number" min="1" max="30" value={days} onChange={(e) => setDays(e.target.value)}
             style={{ width: 52, padding: '3px 6px', borderRadius: 7, border: '1px solid #4f6ef7', fontSize: 13 }} />
-          <span>天时，</span>
+          <span>{t('天时，')}</span>
         </>}
-        {(when === 'item_created' || when === 'mention') && <span>时，</span>}
-        <b>就</b>
+        {(when === 'item_created' || when === 'mention') && <span>{t('时，')}</span>}
+        <b>{t('就')}</b>
         {select(thenOptions, then, setThen, 'then')}
         {then === 'move_group' && <>
           {select(groupNames.map((g) => ({ v: g, label: g })), group, setGroup, 'group')}
         </>}
         {then === 'update_field' && <>
-          {select([{ v: '', label: '选择列…' }, ...editableCols.map((c: any) => ({ v: c.id, label: c.name }))], fieldColId, (v) => { setFieldColId(v); setFieldValue(''); }, 'fieldcol')}
+          {select([{ v: '', label: t('选择列…') }, ...editableCols.map((c: any) => ({ v: c.id, label: c.name }))], fieldColId, (v) => { setFieldColId(v); setFieldValue(''); }, 'fieldcol')}
           {fieldCol && (fieldCol.type === 'status' || fieldCol.type === 'dropdown') && (
-            select([{ v: '', label: '选择值…' }, ...fieldLabels.map((l: any) => ({ v: l, label: l }))], fieldValue, setFieldValue, 'fieldval')
+            select([{ v: '', label: t('选择值…') }, ...fieldLabels.map((l: any) => ({ v: l, label: l }))], fieldValue, setFieldValue, 'fieldval')
           )}
           {fieldCol && fieldCol.type === 'checkbox' && (
-            select([{ v: 'true', label: '是' }, { v: 'false', label: '否' }], fieldValue, setFieldValue, 'fieldval')
+            select([{ v: 'true', label: t('是') }, { v: 'false', label: t('否') }], fieldValue, setFieldValue, 'fieldval')
           )}
           {fieldCol && !['status', 'dropdown', 'checkbox'].includes(fieldCol.type) && (
             <input data-sentence-fieldval type={fieldCol.type === 'number' ? 'number' : 'text'} value={fieldValue} onChange={(e) => setFieldValue(e.target.value)}
-              placeholder={fieldCol.type === 'tags' ? '逗号分隔多个标签' : '值'}
+              placeholder={fieldCol.type === 'tags' ? t('逗号分隔多个标签') : t('值')}
               style={{ width: 110, padding: '3px 6px', borderRadius: 7, border: '1px solid #4f6ef7', fontSize: 13 }} />
           )}
         </>}
         <button onClick={create} disabled={busy || (when === 'status_changed' && !statusLabels.length) || (then === 'update_field' && !fieldColId)}
           style={{ marginLeft: 'auto', padding: '6px 16px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff',
             cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-          {busy ? '创建中…' : '创建自动化'}
+          {busy ? t('创建中…') : t('创建自动化')}
         </button>
       </div>
       {when === 'status_changed' && !statusLabels.length && (
@@ -149,7 +150,7 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
 
   const remove = async (id: string, name: string) => {
     if (!confirm(`删除自动化「${name}」？`)) return;
-    try { await api.autoRemove(boardId, id); await load(); flash('已删除自动化'); }
+    try { await api.autoRemove(boardId, id); await load(); flash(t('已删除自动化')); }
     catch (e) { flash(`删除失败：${(e as Error).message}`); }
   };
 
@@ -157,13 +158,13 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
     const t = r.trigger ?? {}, a = r.action ?? {};
     const when = t.type === 'status_changed' ? `状态变为「${t.to}」`
       : t.type === 'date_arriving' ? `截止前 ${t.days} 天`
-      : t.type === 'item_created' ? '新条目创建'
+      : t.type === 'item_created' ? t('新条目创建')
       : t.type === 'mention' ? '被 @提及'
-      : t.type === 'assignee_changed' ? '被指派给我'
+      : t.type === 'assignee_changed' ? t('被指派给我')
       : t.type ?? '—';
-    const act = a.type === 'notify' ? '通知负责人'
-      : a.type === 'move_group' ? '移动分组'
-      : a.type === 'update_field' ? '修改字段'
+    const act = a.type === 'notify' ? t('通知负责人')
+      : a.type === 'move_group' ? t('移动分组')
+      : a.type === 'update_field' ? t('修改字段')
       : a.type ?? '—';
     return `${r.name || `${when} → ${act}`}（${when} → ${act}）`;
   };
@@ -172,17 +173,17 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
     <div data-automation-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 60, background: '#fff', borderRadius: 12,
       boxShadow: '0 8px 30px rgba(20,30,70,.15)', padding: 16, width: 560, maxHeight: '72vh', overflow: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-        <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="bolt" size={15} strokeWidth={2} color="#4f6ef7" />自动化</b>
+        <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="bolt" size={15} strokeWidth={2} color="#4f6ef7" />{t('自动化')}</b>
         <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
       </div>
       <SentenceRule boardId={boardId} onDone={load} flash={flash} />
       <b style={{ fontSize: 13, display: 'block', margin: '14px 0 6px' }}>本 Board 的自动化（{rules.length}）</b>
-      {rules.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c' }}>还没有自动化——用上面的句子创建一个</div>}
+      {rules.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c' }}>{t('还没有自动化——用上面的句子创建一个')}</div>}
       {rules.map((r) => (
         <div key={r.id} data-auto-rule={r.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0',
           borderBottom: '1px solid #f0f1f5', fontSize: 13 }}>
           <span style={{ flex: 1 }}>{pretty(r)}</span>
-          <button onClick={() => remove(r.id, r.name || '自动化')} title="删除"
+          <button onClick={() => remove(r.id, r.name || t('自动化'))} title={t('删除')}
             style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
         </div>
       ))}

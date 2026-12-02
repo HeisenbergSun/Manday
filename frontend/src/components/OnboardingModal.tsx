@@ -5,12 +5,13 @@
  */
 import { useState } from 'react';
 import { api } from '../api';
+import { t } from '../i18n';
 
 const USE_CASES: { key: string; label: string; tpl: string; boardName: string }[] = [
-  { key: 'project', label: '项目管理 / 任务跟踪', tpl: 'project', boardName: '我的第一个项目' },
-  { key: 'product', label: '产品需求管理', tpl: 'backlog', boardName: '需求池' },
-  { key: 'ops', label: '运营 / 市场活动', tpl: 'campaign', boardName: '市场活动' },
-  { key: 'hiring', label: '招聘 / HR 流程', tpl: 'hiring', boardName: '招聘管线' },
+  { key: 'project', label: '项目管理 / 任务跟踪', tpl: 'project', boardName: t('我的第一个项目') },
+  { key: 'product', label: t('产品需求管理'), tpl: 'backlog', boardName: t('需求池') },
+  { key: 'ops', label: '运营 / 市场活动', tpl: 'campaign', boardName: t('市场活动') },
+  { key: 'hiring', label: '招聘 / HR 流程', tpl: 'hiring', boardName: t('招聘管线') },
 ];
 
 export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (boardId: string) => void }) {
@@ -49,7 +50,7 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
           <>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>欢迎来到 Manday</div>
             <div style={{ fontSize: 13, color: '#7a7f8c', marginBottom: 18 }}>3 个问题帮你搭好第一个看板（约 30 秒）</div>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>你们团队大概多少人？</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{t('你们团队大概多少人？')}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {['1-10 人', '11-50 人', '51-200 人'].map((s) => (
                 <span key={s} style={chip(teamSize === s)} onClick={() => { setTeamSize(s); setStep(1); }}>{s}</span>
@@ -67,15 +68,15 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20 }}>
               <button onClick={() => setStep(0)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',
-                background: 'none', cursor: 'pointer', fontSize: 13 }}>上一步</button>
+                background: 'none', cursor: 'pointer', fontSize: 13 }}>{t('上一步')}</button>
               <button onClick={() => setStep(2)} style={{ padding: '8px 16px', borderRadius: 8, border: 'none',
-                background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>下一步</button>
+                background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>{t('下一步')}</button>
             </div>
           </>
         )}
         {step === 2 && (
           <>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>为你选好了模板</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{t('为你选好了模板')}</div>
             <div style={{ background: '#f6f7fb', borderRadius: 10, padding: 14, margin: '10px 0 16px', fontSize: 13, lineHeight: 1.8 }}>
               <b>{USE_CASES.find((u) => u.key === pick)?.boardName}</b>（{USE_CASES.find((u) => u.key === pick)?.label}）<br />
               <span style={{ color: '#7a7f8c' }}>内置列结构 + 分组 + 5 条示例条目——进来看一眼就懂怎么用</span>
@@ -83,15 +84,15 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
             {err && <div style={{ background: '#fff1f0', color: '#e2445c', borderRadius: 8, padding: '8px 12px', fontSize: 12, marginBottom: 10 }}>{err}</div>}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <button onClick={() => setStep(1)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',
-                background: 'none', cursor: 'pointer', fontSize: 13 }}>上一步</button>
+                background: 'none', cursor: 'pointer', fontSize: 13 }}>{t('上一步')}</button>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={finish} data-onboarding-skip disabled={busy}
                   style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
-                    cursor: 'pointer', fontSize: 13 }}>跳过，稍后再说</button>
+                    cursor: 'pointer', fontSize: 13 }}>{t('跳过，稍后再说')}</button>
                 <button onClick={finish} disabled={busy} data-onboarding-create
                   style={{ padding: '8px 16px', borderRadius: 8, border: 'none',
                     background: busy ? '#a9b6fb' : '#4f6ef7', color: '#fff', cursor: busy ? 'wait' : 'pointer',
-                    fontSize: 13, fontWeight: 500 }}>{busy ? '创建中…' : '创建并开始'}</button>
+                    fontSize: 13, fontWeight: 500 }}>{busy ? t('创建中…') : t('创建并开始')}</button>
               </div>
             </div>
           </>
