@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from './Icons';
+import { useT } from '../i18n';
 
 interface BoardItem { id: string; name: string; my_role: string; department_name?: string; visibility: string; position?: number; }
 interface Folder { id: string; name: string; position: number; boardIds: string[]; dashboardIds?: string[]; }
@@ -26,6 +27,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
   const [plusMenu, setPlusMenu] = useState<{ x: number; y: number } | null>(null);
   const [boardMenu, setBoardMenu] = useState<{ boardId: string; x: number; y: number } | null>(null);
   const [dashMenu, setDashMenu] = useState<{ dashId: string; x: number; y: number } | null>(null);
+  const t = useT();
 
   const reload = () => {
     api.getBoards().then((d) => setBoards(Array.isArray(d) ? d : [])).catch(() => {});
@@ -226,14 +228,14 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         display: 'flex', alignItems: 'center', gap: 8, paddingLeft: indent ? 24 : 10,
       }}>
-      <span title={{ company: '全员可见', department: '部门内', shared: '指定共享', private: '私有' }[b.visibility]}
+      <span title={{ company: t('全员可见'), department: t('部门内'), shared: t('指定共享'), private: t('私有') }[b.visibility]}
         style={{ display: 'inline-flex', flexShrink: 0 }}>
         <Icon name="board" size={15} />
       </span>
       {!collapsed && <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.name}</span>}
       {!collapsed && (
         <span data-board-menu-trigger onClick={(e) => openBoardMenu(b, e)}
-          title="更多操作"
+          title={t('更多操作')}
           style={{ flexShrink: 0, color: '#a0a4b1', fontSize: 11, padding: '0 4px', borderRadius: 4, cursor: 'pointer' }}>⋯</span>
       )}
     </div>
@@ -251,9 +253,9 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
         display: 'flex', alignItems: 'center', gap: 8, paddingLeft: indent ? 24 : 10 }}>
       <Icon name={d.is_team ? 'team' : 'dashboard'} size={15} />
       {!collapsed && <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.name}</span>}
-      {!collapsed && d.is_team && <span style={{ fontSize: 10, color: '#a0a4b1' }}>团队</span>}
+      {!collapsed && d.is_team && <span style={{ fontSize: 10, color: '#a0a4b1' }}>{t('团队')}</span>}
       {!collapsed && (
-        <span data-dashboard-menu-trigger onClick={(e) => openDashMenu(d, e)} title="更多操作"
+        <span data-dashboard-menu-trigger onClick={(e) => openDashMenu(d, e)} title={t('更多操作')}
           style={{ flexShrink: 0, color: '#a0a4b1', fontSize: 11, padding: '0 4px', borderRadius: 4, cursor: 'pointer' }}>⋯</span>
       )}
     </div>
@@ -266,9 +268,9 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
     }}>
       {/* 标题 + 加号 + 折叠 */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px' }}>
-        {!collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: '#7a7f8c', letterSpacing: 1 }}>工作区</span>}
+        {!collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: '#7a7f8c', letterSpacing: 1 }}>{t('工作区')}</span>}
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span data-workspace-plus onClick={openPlusMenu} title="新建 Board / Dashboard / 分组"
+          <span data-workspace-plus onClick={openPlusMenu} title={t('新建 Board / Dashboard / 分组')}
             style={{ cursor: 'pointer', color: '#7a7f8c', fontSize: 16, fontWeight: 700, lineHeight: 1, padding: '0 2px' }}>＋</span>
           <span style={{ cursor: 'pointer', color: '#7a7f8c', fontSize: 13 }} onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? '»' : '«'}
@@ -281,7 +283,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
         style={{ padding: '8px 10px', borderRadius: 8, fontSize: 13, cursor: 'pointer',
           background: dashboardActive ? '#e5eaff' : 'transparent', color: dashboardActive ? '#4f6ef7' : '#25272c',
           fontWeight: dashboardActive ? 600 : 500, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-        <Icon name="workspace" size={15} />{!collapsed && <span>工作台</span>}
+        <Icon name="workspace" size={15} />{!collapsed && <span>{t('工作台')}</span>}
       </div>
 
       <div data-board-list style={{ flex: 1, overflowY: 'auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -303,9 +305,9 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
                 <span style={{ color: '#a0a4b1', fontSize: 11 }}>{list.length + dashList.length}</span>
                 {!collapsed && (
                   <>
-                    <span onClick={(e) => { e.stopPropagation(); renameFolder(f); }} title="重命名"
+                    <span onClick={(e) => { e.stopPropagation(); renameFolder(f); }} title={t('重命名')}
                       style={{ color: '#a0a4b1', fontSize: 11, padding: '0 3px' }}>✎</span>
-                    <span onClick={(e) => { e.stopPropagation(); deleteFolder(f); }} title="删除分组"
+                    <span onClick={(e) => { e.stopPropagation(); deleteFolder(f); }} title={t('删除分组')}
                       style={{ color: '#a0a4b1', fontSize: 11, padding: '0 3px' }}>✕</span>
                   </>
                 )}
@@ -323,7 +325,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const t = parseDrag(e.dataTransfer.getData('text/plain')); if (t.type === 'board' && folderOf(t.id)) moveToFolder(t.id, null); else if (t.type === 'dash' && dashFolderOf(t.id)) moveDashToFolder(t.id, null); }}>
           {!collapsed && (
-            <div style={{ fontSize: 11, color: '#b0b4c0', fontWeight: 600, padding: '0 8px', letterSpacing: .5 }}>未分组</div>
+            <div style={{ fontSize: 11, color: '#b0b4c0', fontWeight: 600, padding: '0 8px', letterSpacing: .5 }}>{t('未分组')}</div>
           )}
           {ungroupedItems.map((it) => it.type === 'board' ? boardRow(it.b!, false, false) : dashRow(it.d!, false, false))}
         </div>
@@ -335,11 +337,11 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
           style={{ position: 'fixed', left: plusMenu.x, top: plusMenu.y, zIndex: 200, background: '#fff',
             borderRadius: 10, boxShadow: '0 8px 28px rgba(0,0,0,.18)', padding: 6, minWidth: 180, fontSize: 13, border: '1px solid #eef0f5' }}>
           <div onClick={() => { setPlusMenu(null); onNewBoard?.(); }}
-            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="board" size={15} /> 新建 Board</div>
+            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="board" size={15} /> {t('新建 Board')}</div>
           <div data-plus-dashboard onClick={() => { setPlusMenu(null); onNewDashboard?.(); }}
-            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="dashboard" size={15} /> 新建 Dashboard</div>
+            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="dashboard" size={15} /> {t('新建 Dashboard')}</div>
           <div onClick={() => { setPlusMenu(null); newFolder(); }}
-            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="folderPlus" size={15} /> 新建分组</div>
+            style={{ padding: '8px 10px', borderRadius: 7, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="folderPlus" size={15} /> {t('新建分组')}</div>
         </div>
       )}
 
@@ -351,7 +353,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
           <div data-board-menu onClick={(e) => e.stopPropagation()}
             style={{ position: 'fixed', left: boardMenu.x, top: boardMenu.y, zIndex: 200, background: '#fff',
               borderRadius: 10, boxShadow: '0 8px 28px rgba(0,0,0,.18)', padding: 6, minWidth: 170, fontSize: 12, border: '1px solid #eef0f5' }}>
-            <div style={{ color: '#a0a4b1', fontSize: 11, padding: '2px 8px 6px' }}>移动到分组</div>
+            <div style={{ color: '#a0a4b1', fontSize: 11, padding: '2px 8px 6px' }}>{t('移动到分组')}</div>
             {folders.map((f) => (
               <div key={f.id} data-board-menu-folder={f.name} onClick={() => moveToFolder(b.id, f.id)}
                 style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>
@@ -360,18 +362,18 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
             ))}
             {folderOf(b.id) && (
               <div onClick={() => moveToFolder(b.id, null)}
-                style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#7a7f8c' }}>从分组移除</div>
+                style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#7a7f8c' }}>{t('从分组移除')}</div>
             )}
             <div style={{ borderTop: '1px solid #f0f1f5', margin: '4px 0' }} />
             <div onClick={() => newFolder(b.id)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#4f6ef7' }}>＋ 新建分组…</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#4f6ef7' }}>＋ {t('新建分组')}…</div>
             <div style={{ borderTop: '1px solid #f0f1f5', margin: '4px 0' }} />
             <div data-board-dup onClick={() => duplicateBoard(b)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>⧉ 复制 Board</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>⧉ {t('复制 Board')}</div>
             <div data-board-rename onClick={() => renameBoard(b)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>✎ 重命名 Board</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>✎ {t('重命名 Board')}</div>
             <div data-board-delete onClick={() => deleteBoard(b)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#e2445c' }}>删除 Board</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#e2445c' }}>{t('删除 Board')}</div>
           </div>
         );
       })()}
@@ -384,7 +386,7 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
           <div data-dash-menu onClick={(e) => e.stopPropagation()}
             style={{ position: 'fixed', left: dashMenu.x, top: dashMenu.y, zIndex: 200, background: '#fff',
               borderRadius: 10, boxShadow: '0 8px 28px rgba(0,0,0,.18)', padding: 6, minWidth: 170, fontSize: 12, border: '1px solid #eef0f5' }}>
-            <div style={{ color: '#a0a4b1', fontSize: 11, padding: '2px 8px 6px' }}>移动到分组</div>
+            <div style={{ color: '#a0a4b1', fontSize: 11, padding: '2px 8px 6px' }}>{t('移动到分组')}</div>
             {folders.map((f) => (
               <div key={f.id} data-dash-menu-folder={f.name} onClick={() => { moveDashToFolder(d.id, f.id); setDashMenu(null); }}
                 style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>
@@ -393,18 +395,18 @@ export function WorkspaceNav({ activeId, dashboardActive, activeDashboardId, onO
             ))}
             {dashFolderOf(d.id) && (
               <div onClick={() => { moveDashToFolder(d.id, null); setDashMenu(null); }}
-                style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#7a7f8c' }}>从分组移除</div>
+                style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#7a7f8c' }}>{t('从分组移除')}</div>
             )}
             <div style={{ borderTop: '1px solid #f0f1f5', margin: '4px 0' }} />
             <div onClick={() => { newFolder(undefined, d.id); setDashMenu(null); }}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#4f6ef7' }}>＋ 新建分组…</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#4f6ef7' }}>＋ {t('新建分组')}…</div>
             <div style={{ borderTop: '1px solid #f0f1f5', margin: '4px 0' }} />
             <div data-dash-dup onClick={() => duplicateDash(d)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>⧉ 复制 Dashboard</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>⧉ {t('复制 Dashboard')}</div>
             <div data-dash-rename onClick={() => renameDash(d)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>✎ 重命名 Dashboard</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#33333f' }}>✎ {t('重命名 Dashboard')}</div>
             <div data-dash-delete onClick={() => deleteDash(d)}
-              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#e2445c' }}>删除 Dashboard</div>
+              style={{ padding: '6px 8px', borderRadius: 6, cursor: 'pointer', color: '#e2445c' }}>{t('删除 Dashboard')}</div>
           </div>
         );
       })()}

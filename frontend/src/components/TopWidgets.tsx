@@ -4,12 +4,14 @@
 import { useEffect, useState, useRef } from 'react';
 import { api } from '../api';
 import { Icon } from './Icons';
+import { useT } from '../i18n';
 
 export function NotificationBell() {
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   useEffect(() => {
     const load = async () => {
@@ -48,13 +50,13 @@ export function NotificationBell() {
         <div data-notif-popover style={{ position: 'absolute', right: 0, top: 34, width: 300, background: '#fff',
           border: '1px solid #e6e8ef', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.12)', zIndex: 60,
           maxHeight: 420, overflowY: 'auto' }}>
-          <div style={{ padding: '10px 14px', fontWeight: 600, fontSize: 13, borderBottom: '1px solid #e6e8ef' }}>通知</div>
-          {items.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#7a7f8c', fontSize: 13 }}>没有未读</div>}
+          <div style={{ padding: '10px 14px', fontWeight: 600, fontSize: 13, borderBottom: '1px solid #e6e8ef' }}>{t('通知')}</div>
+          {items.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#7a7f8c', fontSize: 13 }}>{t('没有未读')}</div>}
           {/* 统一落点三分区（P0-9）：提及我的 / 分配与到期 / 看板动态 */}
           {([
-            ['mention', '提及我的', ['mention']],
-            ['assign', '分配与到期', ['assign', 'due']],
-            ['board', '看板动态', ['automation', 'daily_digest']],
+            ['mention', t('提及我的'), ['mention']],
+            ['assign', t('分配与到期'), ['assign', 'due']],
+            ['board', t('看板动态'), ['automation', 'daily_digest']],
           ] as [string, string, string[]][]).map(([key, title, types]) => {
             const list = items.filter((n) => types.includes(n.type));
             if (!list.length) return null;
@@ -63,7 +65,7 @@ export function NotificationBell() {
                 <div style={{ padding: '7px 14px 3px', fontSize: 11, fontWeight: 700, color: '#a0a4b1' }}>{title}</div>
                 {list.map((n: any) => (
                   <div key={n.id} style={{ padding: '8px 14px', fontSize: 12, borderBottom: '1px solid #f0f2f7' }}>
-                    <b>{({ mention: '@提及', assign: '指派给我', due: '即将到期', automation: '自动化', daily_digest: '每日摘要' } as Record<string, string>)[n.type] ?? n.type}</b>
+                    <b>{({ mention: t('@提及'), assign: t('指派给我'), due: t('即将到期'), automation: t('自动化'), daily_digest: t('每日摘要') } as Record<string, string>)[n.type] ?? n.type}</b>
                     <span style={{ color: '#7a7f8c', marginLeft: 6 }}>{new Date(n.created_at).toLocaleDateString('zh-CN')}</span>
                   </div>
                 ))}
@@ -83,6 +85,7 @@ export function CommandPalette() {
   const [results, setResults] = useState<any[]>([]);
   const [selected, setSelected] = useState(0);
   const timer = useRef<any>();
+  const t = useT();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -134,7 +137,7 @@ export function CommandPalette() {
             else if (e.key === 'ArrowUp') { e.preventDefault(); setSelected((s) => Math.max(s - 1, 0)); }
             else if (e.key === 'Enter') { e.preventDefault(); const r = results[selected]; if (r) openItem(r); }
           }}
-          placeholder="搜索条目、Board…（⌘K，↑↓ 选择，回车定位）"
+          placeholder={t('搜索条目、Board…（⌘K，↑↓ 选择，回车定位）')}
           style={{ width: '100%', border: 'none', outline: 'none', padding: '16px 18px', fontSize: 15 }} />
         {results.map((r, i) => (
           <div key={r.id} onClick={() => openItem(r)} onMouseEnter={() => setSelected(i)}
@@ -145,7 +148,7 @@ export function CommandPalette() {
             <span style={{ color: '#7a7f8c', marginLeft: 8, fontSize: 12 }}>{r.board_name}</span>
           </div>
         ))}
-        {q && results.length === 0 && <div style={{ padding: 20, color: '#7a7f8c', fontSize: 13, textAlign: 'center' }}>无结果</div>}
+        {q && results.length === 0 && <div style={{ padding: 20, color: '#7a7f8c', fontSize: 13, textAlign: 'center' }}>{t('无结果')}</div>}
       </div>
     </div>
   );

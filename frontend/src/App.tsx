@@ -20,11 +20,13 @@ import { Icon } from './components/Icons';
 import { useItems, useUi } from './store';
 import { api, getToken } from './api';
 import { joinBoard, leaveBoard } from './socket';
+import { useT } from './i18n';
 
 /** 回收站 — 列出已删条目，支持恢复（后端 /boards/:id/recycle-bin） */
 function TrashView({ boardId }: { boardId: string }) {
   const [rows, setRows] = useState<any[]>([]);
   const [msg, setMsg] = useState('');
+  const t = useT();
 
   const load = () => api.recycleBin(boardId)
     .then((d: any) => setRows(Array.isArray(d) ? d : []))
@@ -34,14 +36,14 @@ function TrashView({ boardId }: { boardId: string }) {
   const restore = async (ids: string[]) => {
     try {
       await api.restoreItems(boardId, ids);
-      setMsg(`已恢复 ${ids.length} 条`);
+      setMsg(t('已恢复') + ' ' + ids.length + ' ' + t('条'));
       load();
-    } catch (e) { setMsg(`恢复失败：${(e as Error).message}`); }
+    } catch (e) { setMsg(t('恢复失败') + '：' + (e as Error).message); }
   };
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="trash" size={16} /> 回收站（{rows.length}）</div>
+      <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="trash" size={16} /> {t('回收站')}（{rows.length}）</div>
       {msg && <div style={{ background: '#eef1fe', color: '#4f6ef7', borderRadius: 8, padding: '7px 12px',
         fontSize: 12, marginBottom: 10 }}>{msg}</div>}
       {rows.map((r) => (
@@ -49,13 +51,13 @@ function TrashView({ boardId }: { boardId: string }) {
           background: '#fff', borderRadius: 10, border: '1px solid #e6e8ef', marginBottom: 8 }}>
           <span style={{ flex: 1, fontSize: 13 }}>{r.name}</span>
           <span style={{ color: '#7a7f8c', fontSize: 12 }}>
-            删除于 {new Date(r.deleted_at).toLocaleString('zh-CN')}</span>
+            {t('删除于')} {new Date(r.deleted_at).toLocaleString('zh-CN')}</span>
           <button onClick={() => restore([r.id])} style={{ padding: '5px 12px', borderRadius: 7,
-            border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12 }}>恢复</button>
+            border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12 }}>{t('恢复')}</button>
         </div>
       ))}
       {rows.length === 0 && !msg && (
-        <div style={{ color: '#7a7f8c', fontSize: 13 }}>回收站是空的</div>
+        <div style={{ color: '#7a7f8c', fontSize: 13 }}>{t('回收站是空的')}</div>
       )}
     </div>
   );
@@ -67,6 +69,7 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
   const [err, setErr] = useState('');
   const [manual, setManual] = useState('');
   const showManual = localStorage.getItem('manday_show_manual_login') === '1';
+  const t = useT();
 
   const devLogin = async () => {
     setBusy(true); setErr('');
@@ -82,26 +85,26 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
           <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg,#4f6ef7,#7b5cf0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 18, boxShadow: '0 3px 10px rgba(79,110,247,.35)' }}>M</div>
           <div style={{ fontWeight: 800, fontSize: 22, color: '#25272c', letterSpacing: .3 }}>Manday</div>
         </div>
-        <div style={{ color: '#7a7f8c', fontSize: 13, marginBottom: 26 }}>轻量版工作管理平台</div>
+        <div style={{ color: '#7a7f8c', fontSize: 13, marginBottom: 26 }}>{t('轻量版工作管理平台')}</div>
         <button onClick={devLogin} disabled={busy}
           style={{ width: '100%', padding: 12, borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#4f6ef7,#5b7cf6)', color: '#fff',
             fontSize: 15, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', boxShadow: '0 4px 12px rgba(79,110,247,.3)' }}>
-          {busy ? '登录中…' : '一键登录（开发账号）'}
+          {busy ? t('登录中…') : t('一键登录（开发账号）')}
         </button>
         {err && <div style={{ marginTop: 12, color: '#e5484d', fontSize: 12, wordBreak: 'break-all' }}>{err}</div>}
         {showManual && (
           <div style={{ marginTop: 16 }}>
-            <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="粘贴 JWT token"
+            <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t('粘贴 JWT token')}
               style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12 }} />
             <button onClick={() => { if (manual.trim()) { api.loginWithToken(manual.trim()); onLogin({ id: localStorage.getItem('userId') ?? '', name: 'Token 用户', email: '' }); } }}
               style={{ marginTop: 8, width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>
-              用 token 登录
+              {t('用 token 登录')}
             </button>
           </div>
         )}
         <button onClick={() => localStorage.setItem('manday_show_manual_login', showManual ? '0' : '1')}
           style={{ marginTop: 16, border: 'none', background: 'none', color: '#7a7f8c', fontSize: 12, cursor: 'pointer' }}>
-          {showManual ? '收起手动登录' : 'SSO 未配置？手动粘贴 token →'}
+          {showManual ? t('收起手动登录') : t('SSO 未配置？手动粘贴 token →')}
         </button>
       </div>
     </div>
@@ -111,6 +114,7 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
 export function App() {
   const [view, setView] = useState<'table' | 'kanban' | 'calendar' | 'gantt' | 'workload' | 'insights' | 'dashboard' | 'trash'>('table');
   const { aiOpen, toggleAI } = useUi();
+  const t = useT();
   const [detailId, setDetailId] = useState<string | null>(null);
   const [activeBoard, setActiveBoard] = useState<{ id: string; name: string } | null>(null);
   const [allBoards, setAllBoards] = useState<any[]>([]);
@@ -233,14 +237,14 @@ export function App() {
             <button onClick={() => setActiveDashboardId(null)}
               style={{ padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13,
                 background: '#eef1fe', color: '#4f6ef7', fontWeight: 600 }}>
-              ← 返回
+              ← {t('返回')}
             </button>
           ) : workspaceDashboard || !activeBoard ? (
             <button onClick={() => { setWorkspaceDashboard(true); setActiveBoard(null); setActiveDashboardId(null); }}
               style={{ padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13,
                 background: '#e5eaff', color: '#4f6ef7', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Icon name="workspace" size={15} />
-              工作台
+              {t('工作台')}
             </button>
           ) : (
             <span style={{ fontSize: 14, fontWeight: 600, color: '#25272c' }}>{activeBoard?.name}</span>
@@ -250,7 +254,7 @@ export function App() {
           <NotificationBell />
           <InviteButton />
           <SearchButton />
-          <button data-ai-btn onClick={toggleAI} title="AI 助手"
+          <button data-ai-btn onClick={toggleAI} title={t('AI 助手')}
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 5, display: 'inline-flex', alignItems: 'center' }}>
             <Icon name="workbuddy" size={22} color="#5a6072" fill />
           </button>
@@ -283,7 +287,7 @@ export function App() {
             <div style={{ padding: 16, overflow: 'auto' }}>
               <div style={{ fontSize: 17, fontWeight: 800, color: '#25272c', margin: '4px 4px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Icon name="workspace" size={18} color="#4f6ef7" />
-                工作台 <span style={{ fontSize: 12, fontWeight: 400, color: '#7a7f8c' }}>· 跨 {allBoards.length} 个 Board 的全局总览</span>
+                {t('工作台')} <span style={{ fontSize: 12, fontWeight: 400, color: '#7a7f8c' }}>· {t('跨')} {allBoards.length} {t('个 Board 的全局总览')}</span>
               </div>
               <DashboardPage boardIds={allBoards.map((b) => b.id)} onOpenItem={(id) => setDetailId(id)} />
             </div>
@@ -292,12 +296,12 @@ export function App() {
               {/* 视图切换栏（下移到 board 内容上方，所有视图可见） */}
               <div style={{ display: 'flex', gap: 2, padding: '8px 16px 0', borderBottom: '1px solid #e6e8ef', background: '#fff', flexShrink: 0 }}>
                 {([
-                  ['table', 'table', '表格'],
-                  ['kanban', 'kanban', '看板'],
-                  ['calendar', 'calendar', '日历'],
-                  ['gantt', 'gantt', '甘特'],
+                  ['table', 'table', t('表格')],
+                  ['kanban', 'kanban', t('看板')],
+                  ['calendar', 'calendar', t('日历')],
+                  ['gantt', 'gantt', t('甘特')],
                   ['workload', 'users', 'Workload'],
-                  ['insights', 'dashboard', '分析'],
+                  ['insights', 'dashboard', t('分析')],
                 ] as ['table' | 'kanban' | 'calendar' | 'gantt' | 'workload' | 'insights', string, string][]).map(([vid, icon, label]) => (
                   <button key={vid} onClick={() => setView(vid)}
                     style={{ padding: '8px 12px', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 13,
@@ -311,7 +315,7 @@ export function App() {
               </div>
               <div style={{ flex: 1, overflow: 'auto' }}>
                 {view === 'table' ? <BoardTable boardId={activeBoard.id} onOpenItem={setDetailId} onSwitchView={setView as (v: string) => void} />
-                  : view === 'kanban' ? <Kanban groups={groups.length ? groups.map((g) => ({ id: g.id, name: g.name })) : [{ id: 'default', name: '全部条目' }]} boardId={activeBoard.id} onOpenItem={setDetailId} />
+                  : view === 'kanban' ? <Kanban groups={groups.length ? groups.map((g) => ({ id: g.id, name: g.name })) : [{ id: 'default', name: t('全部条目') }]} boardId={activeBoard.id} onOpenItem={setDetailId} />
                   : view === 'calendar' ? <CalendarView onOpenItem={setDetailId} />
                   : view === 'gantt' ? <GanttView onOpenItem={setDetailId} />
                   : view === 'workload' ? <WorkloadView onOpenItem={setDetailId} />

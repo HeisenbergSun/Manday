@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, clearToken } from '../api';
 import { Icon } from './Icons';
 import { useToast } from '../store';
+import { useT, useI18n } from '../i18n';
 
 /** 通用弹窗外层容器：定位 + 外部点击关闭 */
 function useDismiss(onClose: () => void) {
@@ -40,10 +41,11 @@ interface MeInfo { id: string; name: string; email: string; avatar_url?: string;
 
 /** 弹窗内顶部返回条 */
 function PanelHeader({ title, onBack }: { title: string; onBack: () => void }) {
+  const t = useT();
   return (
     <div style={{ display: 'flex', alignItems: 'center', padding: '8px 10px 6px', borderBottom: '1px solid #f0f1f5' }}>
       <button onClick={onBack} data-menu-back style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '2px 6px', fontSize: 14, color: '#7a7f8c', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-        <Icon name="back" size={14} /> 返回
+        <Icon name="back" size={14} /> {t('返回')}
       </button>
       <b style={{ fontSize: 13, marginLeft: 8 }}>{title}</b>
     </div>
@@ -56,6 +58,7 @@ export function InviteButton() {
   const [users, setUsers] = useState<any[]>([]);
   const toast = useToast((s) => s.toast);
   const ref = useDismiss(() => setOpen(false));
+  const t = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -73,7 +76,7 @@ export function InviteButton() {
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button data-invite-btn onClick={() => setOpen(!open)} title="邀请人员"
+      <button data-invite-btn onClick={() => setOpen(!open)} title={t('邀请人员')}
         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 5, display: 'inline-flex', alignItems: 'center' }}>
         <Icon name="userPlus" size={19} color="#5a6072" />
       </button>
@@ -81,20 +84,20 @@ export function InviteButton() {
         <div data-invite-popover style={{ position: 'absolute', right: 0, top: 34, width: 320, background: '#fff',
           border: '1px solid #e6e8ef', borderRadius: 12, boxShadow: '0 8px 28px rgba(20,30,70,.15)', zIndex: 60 }}>
           <div style={{ padding: '12px 14px 6px', fontWeight: 600, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Icon name="userPlus" size={16} color="#4f6ef7" /> 邀请人员
+            <Icon name="userPlus" size={16} color="#4f6ef7" /> {t('邀请人员')}
           </div>
           <div style={{ padding: '0 14px 8px', fontSize: 12, color: '#7a7f8c', lineHeight: 1.6 }}>
-            同事通过企业 SSO 登录后自动加入工作区。把链接分享给 TA 即可。
+            {t('同事通过企业 SSO 登录后自动加入工作区。把链接分享给 TA 即可。')}
           </div>
           <div style={{ padding: '8px 14px' }}>
             <button onClick={copyLink} data-copy-invite style={{ width: '100%', padding: '8px 12px', borderRadius: 8,
               border: '1px solid #e6e8ef', background: '#f6f7fb', cursor: 'pointer', fontSize: 13, color: '#4f6ef7', fontWeight: 500 }}>
-              复制邀请链接
+              {t('复制邀请链接')}
             </button>
           </div>
-          <div style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, color: '#a0a4b1' }}>工作区成员（{users.length}）</div>
+          <div style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, color: '#a0a4b1' }}>{t('工作区成员')}（{users.length}）</div>
           <div style={{ maxHeight: 200, overflowY: 'auto', paddingBottom: 8 }}>
-            {users.length === 0 && <div style={{ padding: '12px 14px', color: '#a0a4b1', fontSize: 12 }}>暂无成员</div>}
+            {users.length === 0 && <div style={{ padding: '12px 14px', color: '#a0a4b1', fontSize: 12 }}>{t('暂无成员')}</div>}
             {users.map((u) => (
               <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 14px', fontSize: 13 }}>
                 <Avatar name={u.name} size={26} />
@@ -120,6 +123,9 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
   const [me, setMe] = useState<MeInfo | null>(null);
   const toast = useToast((s) => s.toast);
   const ref = useDismiss(() => { setOpen(false); setPanel('menu'); });
+  const t = useT();
+  const lang = useI18n((s) => s.lang);
+  const setLang = useI18n((s) => s.setLang);
 
   useEffect(() => {
     if (!open) return;
@@ -171,35 +177,35 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
                   <div style={{ fontSize: 12, color: '#a0a4b1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.email ?? ''}</div>
                 </div>
               </div>
-              {menuItem('profile', 'user', '个人档案')}
-              {menuItem('archive', 'archive', '存档')}
-              {menuItem('trash', 'trash', '回收站')}
-              {menuItem('settings', 'settings', '功能设置')}
+              {menuItem('profile', 'user', t('个人档案'))}
+              {menuItem('archive', 'archive', t('存档'))}
+              {menuItem('trash', 'trash', t('回收站'))}
+              {menuItem('settings', 'settings', t('功能设置'))}
               <div style={{ borderTop: '1px solid #f0f1f5', margin: '4px 0' }} />
               <button data-menu-item="logout" onClick={onLogout}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 14px', border: 'none',
                   background: 'none', cursor: 'pointer', fontSize: 13, color: '#e2445c', textAlign: 'left' }}>
                 <Icon name="logout" size={16} color="#e2445c" />
-                退出登录
+                {t('退出登录')}
               </button>
             </>
           )}
 
           {panel === 'profile' && (
             <>
-              <PanelHeader title="个人档案" onBack={() => setPanel('menu')} />
+              <PanelHeader title={t('个人档案')} onBack={() => setPanel('menu')} />
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
                   <Avatar name={me?.name ?? ''} avatarUrl={me?.avatar_url} size={56} />
                   <div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: '#25272c' }}>{me?.name ?? '—'}</div>
-                    <div style={{ fontSize: 12, color: '#7a7f8c' }}>{me?.department ?? '未分配部门'}</div>
+                    <div style={{ fontSize: 12, color: '#7a7f8c' }}>{me?.department ?? t('未分配部门')}</div>
                   </div>
                 </div>
                 {[
-                  ['姓名', me?.name ?? '—'],
-                  ['邮箱', me?.email ?? '—'],
-                  ['部门', me?.department ?? '未分配部门'],
+                  [t('姓名'), me?.name ?? '—'],
+                  [t('邮箱'), me?.email ?? '—'],
+                  [t('部门'), me?.department ?? t('未分配部门')],
                 ].map(([k, v]) => (
                   <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid #f0f1f5', fontSize: 13 }}>
                     <span style={{ color: '#a0a4b1' }}>{k}</span>
@@ -212,9 +218,9 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
 
           {panel === 'archive' && (
             <>
-              <PanelHeader title="存档（已归档 Board）" onBack={() => setPanel('menu')} />
+              <PanelHeader title={t('存档（已归档 Board）')} onBack={() => setPanel('menu')} />
               <div style={{ maxHeight: 320, overflowY: 'auto' }}>
-                {archived.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>暂无已归档的 Board</div>}
+                {archived.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>{t('暂无已归档的 Board')}</div>}
                 {archived.map((b) => (
                   <div key={b.id} data-archived-row={b.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f0f1f5' }}>
                     <Icon name="board" size={15} color="#7a7f8c" />
@@ -222,7 +228,7 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
                       <div style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</div>
                       <div style={{ fontSize: 11, color: '#a0a4b1' }}>{b.department_name ?? '—'}</div>
                     </div>
-                    <button onClick={() => unarchive(b)} data-unarchive-btn style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12, color: '#4f6ef7' }}>恢复</button>
+                    <button onClick={() => unarchive(b)} data-unarchive-btn style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12, color: '#4f6ef7' }}>{t('恢复')}</button>
                   </div>
                 ))}
               </div>
@@ -231,9 +237,9 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
 
           {panel === 'trash' && (
             <>
-              <PanelHeader title="回收站（已删条目）" onBack={() => setPanel('menu')} />
+              <PanelHeader title={t('回收站（已删条目）')} onBack={() => setPanel('menu')} />
               <div style={{ maxHeight: 320, overflowY: 'auto' }}>
-                {trash.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>回收站是空的</div>}
+                {trash.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>{t('回收站是空的')}</div>}
                 {trash.map((t) => (
                   <div key={t.id} data-trash-row={t.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f0f1f5' }}>
                     <Icon name="trash" size={14} color="#a0a4b1" />
@@ -241,7 +247,7 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
                       <div style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</div>
                       <div style={{ fontSize: 11, color: '#a0a4b1' }}>{t.board_name} · {t.deleted_at ? new Date(t.deleted_at).toLocaleDateString('zh-CN') : ''}</div>
                     </div>
-                    <button onClick={() => restore(t)} data-restore-btn style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12, color: '#4f6ef7' }}>恢复</button>
+                    <button onClick={() => restore(t)} data-restore-btn style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12, color: '#4f6ef7' }}>{t('恢复')}</button>
                   </div>
                 ))}
               </div>
@@ -250,18 +256,31 @@ export function UserMenu({ onLogout }: { onLogout: () => void }) {
 
           {panel === 'settings' && (
             <>
-              <PanelHeader title="功能设置" onBack={() => setPanel('menu')} />
+              <PanelHeader title={t('功能设置')} onBack={() => setPanel('menu')} />
               <div style={{ padding: 16, fontSize: 13, color: '#33333f', lineHeight: 1.8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f0f1f5' }}>
+                  <span style={{ color: '#a0a4b1' }}>{t('语言')}</span>
+                  <span style={{ display: 'inline-flex', gap: 4 }}>
+                    {(['zh', 'en'] as const).map((l) => (
+                      <button key={l} data-lang={l} onClick={() => setLang(l)}
+                        style={{ padding: '4px 12px', borderRadius: 7, border: '1px solid ' + (lang === l ? '#4f6ef7' : '#e6e8ef'),
+                          background: lang === l ? '#eef1fe' : '#fff', cursor: 'pointer', fontSize: 12,
+                          color: lang === l ? '#4f6ef7' : '#33333f', fontWeight: lang === l ? 600 : 400 }}>
+                        {l === 'zh' ? '中文' : 'English'}
+                      </button>
+                    ))}
+                  </span>
+                </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0f1f5' }}>
-                  <span style={{ color: '#a0a4b1' }}>当前版本</span>
+                  <span style={{ color: '#a0a4b1' }}>{t('当前版本')}</span>
                   <span>Manday v0.1.0</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0f1f5' }}>
                   <span style={{ color: '#a0a4b1' }}>AI 助手</span>
-                  <span>已接入 WorkBuddy</span>
+                  <span>{t('已接入 WorkBuddy')}</span>
                 </div>
                 <div style={{ padding: '10px 0', fontSize: 12, color: '#a0a4b1' }}>
-                  轻量版工作管理平台。更多设置项持续建设中。
+                  {t('轻量版工作管理平台。更多设置项持续建设中。')}
                 </div>
               </div>
             </>
