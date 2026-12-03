@@ -60,11 +60,11 @@ export function NotificationBell() {
           background: '#e2445c', border: '1.5px solid #fff' }} />}
       </button>
       {open && (
-        <div data-notif-popover style={{ position: 'absolute', right: 0, top: 34, width: 300, background: '#fff',
-          border: '1px solid #e6e8ef', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.12)', zIndex: 60,
+        <div data-notif-popover style={{ position: 'absolute', right: 0, top: 34, width: 300, background: 'var(--bg-surface)',
+          border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.12)', zIndex: 60,
           maxHeight: 420, overflowY: 'auto' }}>
-          <div style={{ padding: '10px 14px', fontWeight: 600, fontSize: 13, borderBottom: '1px solid #e6e8ef' }}>{t('通知')}</div>
-          {items.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: '#7a7f8c', fontSize: 13 }}>{t('没有未读')}</div>}
+          <div style={{ padding: '10px 14px', fontWeight: 600, fontSize: 13, borderBottom: '1px solid var(--border)' }}>{t('通知')}</div>
+          {items.length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>{t('没有未读')}</div>}
           {/* 统一落点三分区（P0-9）：提及我的 / 分配与到期 / 看板动态 */}
           {([
             ['mention', t('提及我的'), ['mention']],
@@ -75,19 +75,19 @@ export function NotificationBell() {
             if (!list.length) return null;
             return (
               <div key={key}>
-                <div style={{ padding: '7px 14px 3px', fontSize: 11, fontWeight: 700, color: '#a0a4b1' }}>{title}</div>
+                <div style={{ padding: '7px 14px 3px', fontSize: 11, fontWeight: 700, color: 'var(--text-faint)' }}>{title}</div>
                 {list.map((n: any) => (
                   <div key={n.id} onClick={() => openItem(n)} data-notif-item={n.type}
-                    style={{ padding: '8px 14px', fontSize: 12, borderBottom: '1px solid #f0f2f7', cursor: 'pointer' }}>
+                    style={{ padding: '8px 14px', fontSize: 12, borderBottom: '1px solid var(--border-soft)', cursor: 'pointer' }}>
                     <b>{({ mention: t('@提及'), assign: t('指派给我'), due: t('即将到期'), automation: t('自动化'), daily_digest: t('每日摘要') } as Record<string, string>)[n.type] ?? n.type}</b>
-                    <span style={{ color: '#7a7f8c', marginLeft: 6 }}>{new Date(n.created_at).toLocaleDateString('zh-CN')}</span>
+                    <span style={{ color: 'var(--text-secondary)', marginLeft: 6 }}>{new Date(n.created_at).toLocaleDateString('zh-CN')}</span>
                   </div>
                 ))}
               </div>
             );
           })}
           <div onClick={() => { setOpen(false); setCenterOpen(true); }} data-notif-view-all
-            style={{ padding: '10px 14px', textAlign: 'center', fontSize: 12, color: '#4f6ef7', cursor: 'pointer', borderTop: '1px solid #f0f2f7', fontWeight: 600 }}>
+            style={{ padding: '10px 14px', textAlign: 'center', fontSize: 12, color: '#4f6ef7', cursor: 'pointer', borderTop: '1px solid var(--border-soft)', fontWeight: 600 }}>
             {t('查看全部')}
           </div>
         </div>
@@ -115,19 +115,19 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
   const TYPE_LABEL: Record<string, string> = { mention: t('@提及'), assign: t('指派给我'), due: t('即将到期'), automation: t('自动化'), daily_digest: t('每日摘要') };
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', zIndex: 110, display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
-      <div onClick={(e) => e.stopPropagation()} data-notif-center style={{ width: 560, background: '#fff', borderRadius: 12, boxShadow: '0 16px 48px rgba(0,0,0,.2)', display: 'flex', flexDirection: 'column', maxHeight: '72vh' }}>
-        <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid #e6e8ef' }}>
+      <div onClick={(e) => e.stopPropagation()} data-notif-center style={{ width: 560, background: 'var(--bg-surface)', borderRadius: 12, boxShadow: '0 16px 48px rgba(0,0,0,.2)', display: 'flex', flexDirection: 'column', maxHeight: '72vh' }}>
+        <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
           <b style={{ fontSize: 15 }}>{t('通知中心')}</b>
-          <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', color: '#7a7f8c', fontSize: 18, lineHeight: 1 }}>✕</button>
+          <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 18, lineHeight: 1 }}>✕</button>
         </div>
         <div style={{ overflowY: 'auto', flex: 1 }}>
-          {items.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>{t('暂无通知')}</div>}
+          {items.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-faint)', fontSize: 13 }}>{t('暂无通知')}</div>}
           {items.map((n: any) => (
             <div key={n.id} onClick={() => openItem(n)} data-notif-center-item={n.type}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', borderBottom: '1px solid #f0f2f7', cursor: 'pointer', background: n.read_at ? 'transparent' : '#f7f9ff' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', borderBottom: '1px solid var(--border-soft)', cursor: 'pointer', background: n.read_at ? 'transparent' : '#f7f9ff' }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: n.read_at ? 'transparent' : '#4f6ef7', flexShrink: 0 }} />
               <b style={{ fontSize: 13 }}>{TYPE_LABEL[n.type] ?? n.type}</b>
-              <span style={{ color: '#7a7f8c', fontSize: 12, marginLeft: 'auto' }}>{new Date(n.created_at).toLocaleString('zh-CN')}</span>
+              <span style={{ color: 'var(--text-secondary)', fontSize: 12, marginLeft: 'auto' }}>{new Date(n.created_at).toLocaleString('zh-CN')}</span>
             </div>
           ))}
         </div>
@@ -187,7 +187,7 @@ export function CommandPalette() {
       position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', zIndex: 100,
       display: 'flex', justifyContent: 'center', paddingTop: 120 }}>
       <div onClick={(e) => e.stopPropagation()} style={{
-        width: 520, background: '#fff', borderRadius: 12, boxShadow: '0 16px 48px rgba(0,0,0,.2)',
+        width: 520, background: 'var(--bg-surface)', borderRadius: 12, boxShadow: '0 16px 48px rgba(0,0,0,.2)',
         overflow: 'hidden', height: 'fit-content' }}>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -200,13 +200,13 @@ export function CommandPalette() {
         {results.map((r, i) => (
           <div key={r.id} onClick={() => openItem(r)} onMouseEnter={() => setSelected(i)}
             data-search-result={r.name}
-            style={{ padding: '10px 18px', fontSize: 13, borderTop: '1px solid #f0f2f7', cursor: 'pointer',
+            style={{ padding: '10px 18px', fontSize: 13, borderTop: '1px solid var(--border-soft)', cursor: 'pointer',
               background: i === selected ? '#eef1fe' : 'transparent' }}>
             <b>{r.name}</b>
-            <span style={{ color: '#7a7f8c', marginLeft: 8, fontSize: 12 }}>{r.board_name}</span>
+            <span style={{ color: 'var(--text-secondary)', marginLeft: 8, fontSize: 12 }}>{r.board_name}</span>
           </div>
         ))}
-        {q && results.length === 0 && <div style={{ padding: 20, color: '#7a7f8c', fontSize: 13, textAlign: 'center' }}>{t('无结果')}</div>}
+        {q && results.length === 0 && <div style={{ padding: 20, color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center' }}>{t('无结果')}</div>}
       </div>
     </div>
   );

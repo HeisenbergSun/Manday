@@ -125,17 +125,17 @@ function ChipDropdown({ value, options, onPick, onClose, colorOf, placeholder, o
   return (
     <div ref={ref} data-grid-editor data-chip-dropdown style={{
       position: 'absolute', zIndex: 45, top: '100%', left: 0, minWidth: 160, maxWidth: 260,
-      maxHeight: 280, overflowY: 'auto', background: '#fff', borderRadius: 10,
-      boxShadow: '0 8px 28px rgba(20,30,70,.2)', padding: 6, border: '1px solid #e6e8ef',
+      maxHeight: 280, overflowY: 'auto', background: 'var(--bg-surface)', borderRadius: 10,
+      boxShadow: '0 8px 28px rgba(20,30,70,.2)', padding: 6, border: '1px solid var(--border)',
     }}>
       <div data-chip-opt="" onClick={() => onPick('')}
-        style={{ padding: '6px 10px', borderRadius: 7, fontSize: 12, cursor: 'pointer', color: '#a0a4b1' }}>
+        style={{ padding: '6px 10px', borderRadius: 7, fontSize: 12, cursor: 'pointer', color: 'var(--text-faint)' }}>
         {placeholder ?? t('— 清空 —')}
       </div>
       {extra && (
         <div data-chip-opt={value} onClick={() => onPick(value)}
-          style={{ padding: '6px 10px', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: '#eef1fe', color: '#4f6ef7' }}>
-          {value} <span style={{ fontSize: 10, color: '#a0a4b1' }}>{t('（当前值）')}</span>
+          style={{ padding: '6px 10px', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--primary-soft)', color: '#4f6ef7' }}>
+          {value} <span style={{ fontSize: 10, color: 'var(--text-faint)' }}>{t('（当前值）')}</span>
         </div>
       )}
       {options.map((o) => {
@@ -146,12 +146,12 @@ function ChipDropdown({ value, options, onPick, onClose, colorOf, placeholder, o
               fontSize: 12, cursor: 'pointer', background: o.value === value ? '#eef1fe' : 'transparent' }}>
             {c && <span style={{ width: 10, height: 10, borderRadius: '50%', background: c, flexShrink: 0 }} />}
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.label}</span>
-            {o.hint && <span style={{ marginLeft: 'auto', fontSize: 10, color: '#a0a4b1' }}>{o.hint}</span>}
+            {o.hint && <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--text-faint)' }}>{o.hint}</span>}
           </div>
         );
       })}
       {onAddOption && (
-        <div style={{ borderTop: '1px solid #f0f1f5', marginTop: 4, paddingTop: 4 }}>
+        <div style={{ borderTop: '1px solid var(--border-soft)', marginTop: 4, paddingTop: 4 }}>
           <input data-option-add-inline placeholder={t('＋ 新建选项（回车添加）')}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => {
@@ -710,7 +710,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
 
     if (col.restricted) {
       return <span data-grid-restricted={col.id} title={t('该列仅负责人可见')}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#a0a4b1', fontSize: 12 }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-faint)', fontSize: 12 }}>
         <span style={{ display: 'inline-block', width: 52, height: 13, borderRadius: 7,
           background: '#e3e6ee', filter: 'blur(1px)' }} /></span>;
     }
@@ -803,7 +803,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
       if (!depIds.length) return <span data-dep-cell={col.id} style={{ color: '#c3c8d4' }}>{'—'}</span>;
       const names = depIds.map((id) => rows.find((r) => r.id === id)?.name ?? '?');
       return <span data-dep-cell={col.id} title={`${t('前置：')}${names.join('、')}`}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#7a7f8c' }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text-secondary)' }}>
         <span style={{ color: '#b5bac8' }}>⤴</span>{names.join('、')}</span>;
     }
     if (col.type === 'mirror') {
@@ -826,7 +826,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
           return <span key={a.id} data-attach-chip={a.id} data-attach-img={img ? '1' : undefined}
             title={`${a.name} · ${img ? t('点击预览') : t('点击下载')}`}
             onClick={() => (img ? openImage(a) : api.downloadAttachment(a.id, a.name).catch(() => {}))}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#eef1fe', color: '#5b6c8f',
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--primary-soft)', color: '#5b6c8f',
               padding: '2px 9px', borderRadius: 14, fontSize: 12, cursor: 'pointer', maxWidth: 180,
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {img ? '' : ''} {a.name}
@@ -866,7 +866,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
       const list = Array.isArray(raw) ? raw : (v ? [v] : []);
       if (!list.length) return <span style={{ color: '#c3c8d4' }}>{'—'}</span>;
       return <span>{list.map((r: any, i: number) => <span key={i} style={{ display: 'inline-block', background: '#d0d4e026',
-        color: '#5a6072', padding: '2px 9px', borderRadius: 5, fontSize: 12, marginRight: 4 }}>{scalar(r)}</span>)}</span>;
+        color: 'var(--text-secondary)', padding: '2px 9px', borderRadius: 5, fontSize: 12, marginRight: 4 }}>{scalar(r)}</span>)}</span>;
     }
     if (col.type === 'rating') {
       const max = col.settings?.max ?? 5;
@@ -895,7 +895,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
     if (col.type === 'longtext') {
       if (!v) return <span style={{ color: '#c3c8d4' }}>{'—'}</span>;
       const truncated = v.length > 50 ? v.slice(0, 50) + '…' : v;
-      return <span data-longtext-cell={col.id} title={v} style={{ fontSize: 13, color: '#5a6072' }}>{truncated}</span>;
+      return <span data-longtext-cell={col.id} title={v} style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{truncated}</span>;
     }
     if (!v) return <span style={{ color: '#c3c8d4' }}>{'—'}</span>;
     if (cellBg && (col.type === 'number' || col.type === 'formula')) {
@@ -915,7 +915,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
   const hiddenCount = columns.filter((c) => columnStates[c.id]?.hidden).length;
 
   return (
-    <div ref={gridRootRef} style={{ flex: 1, overflow: 'auto', background: '#fff' }} data-grid-root>
+    <div ref={gridRootRef} style={{ flex: 1, overflow: 'auto', background: 'var(--bg-surface)' }} data-grid-root>
       <style>{`
         [data-grid-row] [data-grid-open]{opacity:0;transition:opacity .12s}
         [data-grid-row]:hover [data-grid-open]{opacity:1}
@@ -926,9 +926,9 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
 
       {/* ── 隐藏列提示栏（筛选已移至工具条小弹窗） ── */}
       {hiddenCount > 0 && (
-        <div data-filter-bar style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderBottom: '1px solid #eef0f5', flexWrap: 'wrap', background: '#fafbfe' }}>
+        <div data-filter-bar style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderBottom: '1px solid var(--border-soft)', flexWrap: 'wrap', background: '#fafbfe' }}>
           <button data-col-show-all onClick={showAllColumns} title={`${hiddenCount} ${t('列已隐藏')}`}
-            style={{ marginLeft: 'auto', padding: '3px 10px', borderRadius: 6, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12, color: '#b8860b' }}>
+            style={{ marginLeft: 'auto', padding: '3px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-surface)', cursor: 'pointer', fontSize: 12, color: '#b8860b' }}>
             {'\u{1F441}'} {t('显示隐藏列')} ({hiddenCount})
           </button>
         </div>
@@ -968,7 +968,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                 onContextMenu={(e) => { e.preventDefault(); setColMenuFor(c.id); }}
                 title={t('点击排序 · 右键列菜单 · 拖拽换序 · 右边缘拖拽调宽')}>
                 <span data-col-menu-trigger onClick={(e) => { e.stopPropagation(); setColMenuFor(c.id === colMenuFor ? null : c.id); }}
-                  style={{ cursor: 'pointer', marginRight: 4, fontSize: 10, color: '#a0a4b1' }}>▾</span>
+                  style={{ cursor: 'pointer', marginRight: 4, fontSize: 10, color: 'var(--text-faint)' }}>▾</span>
                 {c.name}
                 {sortBy === c.id ? (sortDir === 'desc' ? ' ▼' : ' ▲') : ''}
                 {columnStates[c.id]?.frozen && <span title={t('已冻结')} style={{ marginLeft: 3 }}>{'\u{1F4CC}'}</span>}
@@ -978,7 +978,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     ? <span title={t('仅负责人可编辑')} style={{ marginLeft: 4 }}></span>
                     : null}
                 {c.type === 'formula' && <span title={c.settings?.formula} style={{ marginLeft: 4, fontSize: 10,
-                  background: '#eef1fe', color: '#5b6c8f', borderRadius: 4, padding: '1px 5px' }}>ƒx</span>}
+                  background: 'var(--primary-soft)', color: '#5b6c8f', borderRadius: 4, padding: '1px 5px' }}>ƒx</span>}
                 {/* 列宽拖拽手柄 */}
                 <span data-col-resize
                   onMouseDown={(e) => {
@@ -989,7 +989,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                   style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'col-resize' }} />
                 {/* 列右键菜单 — Monday.com 风格完整菜单 */}
                 {colMenuFor === c.id && (
-                  <div data-col-menu style={{ position: 'absolute', top: '100%', right: 0, background: '#fff', borderRadius: 8,
+                  <div data-col-menu style={{ position: 'absolute', top: '100%', right: 0, background: 'var(--bg-surface)', borderRadius: 8,
                     boxShadow: '0 6px 20px rgba(0,0,0,.12)', padding: 6, zIndex: 10, minWidth: 200, fontSize: 12 }}
                     onClick={(e) => e.stopPropagation()}>
                     {/* 排序 */}
@@ -1007,7 +1007,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     }} style={menuBtnStyle}>
                       {t('按此列筛选')}
                     </button>
-                    <div style={{ borderTop: '1px solid #eef0f5', margin: '4px 0' }} />
+                    <div style={{ borderTop: '1px solid var(--border-soft)', margin: '4px 0' }} />
                     {/* 改名 */}
                     {renamingCol === c.id ? (
                       <div style={{ padding: '4px 10px' }}>
@@ -1026,7 +1026,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                       <div style={{ padding: '4px 10px' }}>
                         <select autoFocus value="" onChange={(e) => { if (e.target.value) commitChangeType(c.id, e.target.value); }}
                           onBlur={() => setChangingTypeCol(null)}
-                          style={{ width: '100%', padding: '4px 6px', borderRadius: 6, border: '1px solid #e6e8ef', fontSize: 12, boxSizing: 'border-box' }}>
+                          style={{ width: '100%', padding: '4px 6px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 12, boxSizing: 'border-box' }}>
                           <option value="">{t('选择新类型…')}</option>
                           {COL_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                         </select>
@@ -1040,7 +1040,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     <button data-col-duplicate onClick={() => handleDuplicateCol(c.id)} style={menuBtnStyle}>
                       {t('复制列')}
                     </button>
-                    <div style={{ borderTop: '1px solid #eef0f5', margin: '4px 0' }} />
+                    <div style={{ borderTop: '1px solid var(--border-soft)', margin: '4px 0' }} />
                     {/* 冻结/隐藏 */}
                     <button data-col-freeze onClick={() => toggleColumnFrozen(c.id)} style={menuBtnStyle}>
                       {columnStates[c.id]?.frozen ? t('取消冻结') : t('冻结列')}
@@ -1057,7 +1057,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     {/* 删除列 */}
                     {isOwner && (
                       <>
-                        <div style={{ borderTop: '1px solid #eef0f5', margin: '4px 0' }} />
+                        <div style={{ borderTop: '1px solid var(--border-soft)', margin: '4px 0' }} />
                         <button data-col-delete onClick={() => handleDeleteCol(c.id, c.name)}
                           style={{ ...menuBtnStyle, color: '#e2445c' }}>
                           {t('删除列')}
@@ -1078,7 +1078,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                       onBlur={() => { if (!newColNameDraft.trim()) setAddingCol(false); }}
                       placeholder={t('列名')} style={{ width: 60, padding: '3px 4px', borderRadius: 4, border: '1px solid #4f6ef7', fontSize: 11 }} />
                     <select value={newColTypeDraft} onChange={(e) => setNewColTypeDraft(e.target.value)}
-                      style={{ padding: '3px 2px', borderRadius: 4, border: '1px solid #e6e8ef', fontSize: 11 }}>
+                      style={{ padding: '3px 2px', borderRadius: 4, border: '1px solid var(--border)', fontSize: 11 }}>
                       {COL_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                     </select>
                     <button data-addcol-confirm onClick={handleAddColumn} disabled={!newColNameDraft.trim()}
@@ -1087,7 +1087,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                 ) : (
                   <button data-addcol-trigger onClick={() => setAddingCol(true)}
                     title={t('添加新列')}
-                    style={{ border: '1px dashed #b5bac8', background: '#f6f7fb', color: '#7a7f8c',
+                    style={{ border: '1px dashed #b5bac8', background: 'var(--bg-app)', color: 'var(--text-secondary)',
                       cursor: 'pointer', fontSize: 16, borderRadius: 6, padding: '2px 12px', lineHeight: 1 }}>＋</button>
                 )
               )}
@@ -1116,7 +1116,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                 out.push(<tr key={'band:' + (gid ?? 'none')} data-group-band={gid ?? ''}
                   style={{ background: `${bandColor}14`, cursor: 'pointer' }}
                   onClick={() => toggleGroupCollapse(gid)}>
-                  <td colSpan={visibleColumns.length + 5} style={{ padding: '5px 14px', fontSize: 12, fontWeight: 600, color: '#5a6072', position: 'relative' }}>
+                  <td colSpan={visibleColumns.length + 5} style={{ padding: '5px 14px', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', position: 'relative' }}>
                     <span style={{ display: 'inline-block', marginRight: 5, fontSize: 10 }}>{collapsed ? '▶' : '▼'}</span>
                     <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: bandColor, marginRight: 7 }} />
                     {renamingGroup === gid ? (
@@ -1129,20 +1129,20 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     ) : (
                       <span data-group-name={gid ?? ''} onDoubleClick={(e) => { e.stopPropagation(); if (gid && isOwner && onRenameGroup) { setRenamingGroup(gid); setGroupRenameDraft(g?.name ?? ''); } }}>{g?.name ?? t('未分组')}</span>
                     )}
-                    {!collapsed && <span style={{ marginLeft: 8, fontSize: 11, color: '#a0a4b1', fontWeight: 400 }}>
+                    {!collapsed && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-faint)', fontWeight: 400 }}>
                       ({sortedRows.filter((r) => (r.group_id ?? null) === gid).length})
                     </span>}
                     {isOwner && gid && (
                       <span data-group-menu-trigger onClick={(e) => { e.stopPropagation(); setGroupMenuFor(groupMenuFor === gid ? null : gid); }}
-                        style={{ cursor: 'pointer', marginLeft: 8, fontSize: 10, color: '#a0a4b1', padding: '1px 4px', borderRadius: 3 }}>▾</span>
+                        style={{ cursor: 'pointer', marginLeft: 8, fontSize: 10, color: 'var(--text-faint)', padding: '1px 4px', borderRadius: 3 }}>▾</span>
                     )}
                     {groupMenuFor === gid && (
-                      <div data-group-menu style={{ position: 'absolute', top: '100%', left: 14, background: '#fff', borderRadius: 8,
+                      <div data-group-menu style={{ position: 'absolute', top: '100%', left: 14, background: 'var(--bg-surface)', borderRadius: 8,
                         boxShadow: '0 6px 20px rgba(0,0,0,.12)', padding: 6, zIndex: 20, minWidth: 180, fontSize: 12 }}
                         onClick={(e) => e.stopPropagation()}>
                         <button data-group-rename onClick={() => { setRenamingGroup(gid); setGroupRenameDraft(g?.name ?? ''); setGroupMenuFor(null); }} style={menuBtnStyle}>{t('重命名分组')}</button>
                         <button data-group-duplicate onClick={() => { if (gid && onDuplicateGroup) onDuplicateGroup(gid); setGroupMenuFor(null); }} style={menuBtnStyle}>{t('复制分组')}</button>
-                        <div style={{ borderTop: '1px solid #eef0f5', margin: '4px 0' }} />
+                        <div style={{ borderTop: '1px solid var(--border-soft)', margin: '4px 0' }} />
                         <button data-group-delete onClick={() => { if (gid && confirm(`${t('删除分组')}「${g?.name}」？${t('分组内条目将移至未分组。')}`)) { if (onDeleteGroup) onDeleteGroup(gid); } setGroupMenuFor(null); }}
                           style={{ ...menuBtnStyle, color: '#e2445c' }}>{t('删除分组')}</button>
                       </div>
@@ -1154,7 +1154,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
               const rowTint = colorOf(showBands ? row.group_id : undefined);
               out.push(<tr key={row.id + ':' + itemsVersion} data-grid-row={row.id} data-active={activeId === row.id ? '1' : '0'}
                 draggable={false}
-                style={{ borderBottom: '1px solid #eef0f5', background: overId === row.id ? '#eef1fe' : (rowTint ? `${rowTint}0D` : '#fff') }}
+                style={{ borderBottom: '1px solid var(--border-soft)', background: overId === row.id ? '#eef1fe' : (rowTint ? `${rowTint}0D` : '#fff') }}
                 onDragOver={(e) => { if (dragId.current) { e.preventDefault(); setOverId(row.id); } }}
                 onDrop={(e) => { e.preventDefault(); drop(row.id); }}
                 onClick={(e) => {
@@ -1180,20 +1180,20 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
                     style={{ cursor: 'pointer', marginLeft: 2, fontSize: 10, color: '#b5bac8' }}>▾</span>
                 )}
                 {rowMenuFor === row.id && (
-                  <div data-row-menu style={{ position: 'absolute', zIndex: 30, background: '#fff', borderRadius: 8,
+                  <div data-row-menu style={{ position: 'absolute', zIndex: 30, background: 'var(--bg-surface)', borderRadius: 8,
                     boxShadow: '0 6px 20px rgba(0,0,0,.12)', padding: 6, minWidth: 170, fontSize: 12 }}
                     onClick={(e) => e.stopPropagation()}>
                     {onDuplicateItem && <button data-row-duplicate onClick={() => { onDuplicateItem(row.id); setRowMenuFor(null); }} style={menuBtnStyle}>{t('复制行')}</button>}
                     {onMoveItem && groups?.length ? (
                       <>
-                        <div style={{ padding: '3px 10px', color: '#a0a4b1', fontSize: 11 }}>{t('移动到分组：')}</div>
+                        <div style={{ padding: '3px 10px', color: 'var(--text-faint)', fontSize: 11 }}>{t('移动到分组：')}</div>
                         {groups.map((g) => (
                           <button key={g.id} data-row-move={g.id} onClick={() => { onMoveItem(row.id, g.id); setRowMenuFor(null); }} style={menuBtnStyle}>{g.name}</button>
                         ))}
                         <button data-row-move="" onClick={() => { onMoveItem(row.id, null); setRowMenuFor(null); }} style={menuBtnStyle}>{t('未分组')}</button>
                       </>
                     ) : null}
-                    {onDeleteItem && <><div style={{ borderTop: '1px solid #eef0f5', margin: '4px 0' }} /><button data-row-delete onClick={() => { if (confirm(`${t('删除')}「${row.name}」？${t('可从回收站恢复。')}`)) onDeleteItem(row.id); setRowMenuFor(null); }} style={{ ...menuBtnStyle, color: '#e2445c' }}>{t('删除行')}</button></>}
+                    {onDeleteItem && <><div style={{ borderTop: '1px solid var(--border-soft)', margin: '4px 0' }} /><button data-row-delete onClick={() => { if (confirm(`${t('删除')}「${row.name}」？${t('可从回收站恢复。')}`)) onDeleteItem(row.id); setRowMenuFor(null); }} style={{ ...menuBtnStyle, color: '#e2445c' }}>{t('删除行')}</button></>}
                   </div>
                 )}
               </td>
@@ -1245,13 +1245,13 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
             }
             if (visibleCount < sortedRows.length) out.push(
               <tr key="__sentinel" data-grid-sentinel="1"><td colSpan={visibleColumns.length + 5}
-                style={{ padding: 10, textAlign: 'center', color: '#a0a4b1', fontSize: 12 }}>
+                style={{ padding: 10, textAlign: 'center', color: 'var(--text-faint)', fontSize: 12 }}>
                 {t('已显示')}{visibleCount} / {sortedRows.length} {t('行，滚动加载更多…')}
               </td></tr>);
             return out;
           })()}
           {sortedRows.length === 0 && (
-            <tr><td colSpan={visibleColumns.length + 5} style={{ padding: 40, color: '#7a7f8c', fontSize: 14, textAlign: 'center' }}>
+            <tr><td colSpan={visibleColumns.length + 5} style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center' }}>
               {filters.length > 0 ? t('没有匹配筛选条件的行——调整筛选或清除条件') : t('还没有条目——点「＋ 新建条目」开始（快捷键：↑↓ 导航 · Enter 打开 · Space 勾选 · Esc 清除）')}
             </td></tr>
           )}
@@ -1259,9 +1259,9 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
         {/* ── 列汇总页脚 ── */}
         {sortedRows.length > 0 && (
           <tfoot>
-            <tr style={{ background: '#f6f7fb', borderTop: '2px solid #e6e8ef' }}>
+            <tr style={{ background: 'var(--bg-app)', borderTop: '2px solid var(--border)' }}>
               <td style={tdStyle} colSpan={3}>
-                <span style={{ fontSize: 11, color: '#a0a4b1' }}>{t('汇总 · 点击列底部切换')}</span>
+                <span style={{ fontSize: 11, color: 'var(--text-faint)' }}>{t('汇总 · 点击列底部切换')}</span>
               </td>
               {visibleColumns.map((c) => {
                 const type = summaries[c.id] ?? 'none';
@@ -1295,7 +1295,7 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
             </span>
           ) : (
             <button data-addgroup-trigger onClick={() => setAddingGroup(true)}
-              style={{ border: '1px dashed #b5bac8', background: '#f6f7fb', color: '#7a7f8c', borderRadius: 6, padding: '4px 14px', cursor: 'pointer', fontSize: 12 }}>
+              style={{ border: '1px dashed #b5bac8', background: 'var(--bg-app)', color: 'var(--text-secondary)', borderRadius: 6, padding: '4px 14px', cursor: 'pointer', fontSize: 12 }}>
               {t('+ 新建分组')}
             </button>
           )}
@@ -1316,11 +1316,11 @@ export function BoardGrid({ rows, columns, onOpenItem, onEdit, onOrderChange, on
 }
 
 const thStyle: React.CSSProperties = {
-  padding: '9px 10px', fontSize: 12, color: '#5a6072', fontWeight: 600,
-  borderBottom: '1px solid #e6e8ef', whiteSpace: 'nowrap', position: 'relative',
+  padding: '9px 10px', fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600,
+  borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap', position: 'relative',
 };
 const tdStyle: React.CSSProperties = {
-  padding: '8px 10px', borderBottom: '1px solid #eef0f5', whiteSpace: 'nowrap',
+  padding: '8px 10px', borderBottom: '1px solid var(--border-soft)', whiteSpace: 'nowrap',
   overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220,
 };
 const editorStyle: React.CSSProperties = {
@@ -1339,7 +1339,7 @@ function AttachmentEditor({ rowId, colId, onDone }: { rowId: string; colId: stri
       try { await api.uploadAttachment(rowId, colId, f); } catch { }
       onDone();
     }}
-    style={{ fontSize: 13, padding: '4px 8px', borderRadius: 8, border: '1px solid #e6e8ef' }} />;
+    style={{ fontSize: 13, padding: '4px 8px', borderRadius: 8, border: '1px solid var(--border)' }} />;
 }
 
 /** P3-1 依赖编辑器 */
@@ -1359,7 +1359,7 @@ function MirrorEditor({ col, value, onCommit, onClose }: { col: GridColumn; valu
       })));
     }).catch(() => setOpts([]));
   }, [col.id]);
-  if (opts === null) return <span data-grid-editor style={{ fontSize: 12, color: '#a0a4b1' }}>{t('加载中…')}</span>;
+  if (opts === null) return <span data-grid-editor style={{ fontSize: 12, color: 'var(--text-faint)' }}>{t('加载中…')}</span>;
   return <ChipDropdown value={value}
     options={opts.map((o) => ({ value: o.id, label: o.name, hint: o.label ?? undefined }))}
     placeholder={t('— 清除镜像 —')} onPick={onCommit} onClose={onClose} />;

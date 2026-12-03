@@ -12,7 +12,7 @@ import { t } from '../i18n';
 const WEEK = [t('一'), t('二'), t('三'), t('四'), t('五'), t('六'), t('日')];
 
 const navBtn: React.CSSProperties = {
-  width: 28, height: 28, borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
+  width: 28, height: 28, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-surface)',
   cursor: 'pointer', fontSize: 14, lineHeight: 1,
 };
 
@@ -131,7 +131,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
   }, [draggingId, dateCol]);
 
   if (!dateCol) {
-    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能按截止日期显示在日历上')}</div>;
+    return <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能按截止日期显示在日历上')}</div>;
   }
 
   const selItems = selected ? buckets[selected] ?? [] : [];
@@ -147,7 +147,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
         {/* 工具条 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
           {/* 月/周切换 */}
-          <div style={{ display: 'flex', borderRadius: 8, border: '1px solid #e6e8ef', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', borderRadius: 8, border: '1px solid var(--border)', overflow: 'hidden' }}>
             <button data-cal-mode="month" onClick={() => setCalMode('month')}
               style={{ padding: '5px 12px', fontSize: 12, border: 'none', cursor: 'pointer',
                 background: calMode === 'month' ? '#4f6ef7' : '#fff', color: calMode === 'month' ? '#fff' : '#7a7f8c' }}>
@@ -179,7 +179,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             setWeekOffset(0);
             setSelected(todayKey);
           }} style={{ ...navBtn, width: 'auto', padding: '4px 10px', fontSize: 12 }}>{t('今天')}</button>
-          <span style={{ fontSize: 12, color: '#7a7f8c', marginLeft: 'auto' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)', marginLeft: 'auto' }}>
             {t('按「')}{dateCol.name}」{t('列展示')} · {t('共')} {totalCount} {t('条目')} · {t('拖拽条目可改日期')}
           </span>
         </div>
@@ -188,7 +188,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
           /* ── 月视图 ── */
           <div onWheel={(e) => { e.deltaY < 0 ? moveMonth(-1) : moveMonth(1); }}
             style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, flex: 1, overflow: 'auto' }}>
-            {WEEK.map((w) => <div key={w} style={{ textAlign: 'center', fontSize: 12, color: '#7a7f8c', padding: 4 }}>{w}</div>)}
+            {WEEK.map((w) => <div key={w} style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-secondary)', padding: 4 }}>{w}</div>)}
             {monthCells.map((c) => {
               const list = c.day ? buckets[c.key] ?? [] : [];
               const isToday = c.key === todayKey;
@@ -200,7 +200,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                   onDrop={() => c.day && onDropToDate(c.key)}
                   style={{
                     minHeight: 86, borderRadius: 8, padding: 6, fontSize: 12, cursor: c.day ? 'pointer' : 'default',
-                    background: isSel ? '#eef1fe' : '#fff', border: isToday ? '2px solid #4f6ef7' : '1px solid #e6e8ef',
+                    background: isSel ? '#eef1fe' : '#fff', border: isToday ? '2px solid #4f6ef7' : '1px solid var(--border)',
                     opacity: c.day ? 1 : 0.4,
                   }}>
                   {c.day && (
@@ -216,13 +216,13 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                       onDragStart={() => setDraggingId(it.id)}
                       onDragEnd={() => setDraggingId(null)}
                       onClick={(e) => { e.stopPropagation(); onOpenItem?.(it.id); }}
-                      style={{ background: '#eef1fe', color: '#4f6ef7', borderRadius: 5, padding: '2px 6px',
+                      style={{ background: 'var(--primary-soft)', color: '#4f6ef7', borderRadius: 5, padding: '2px 6px',
                         marginBottom: 3, fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         cursor: 'grab', opacity: draggingId === it.id ? 0.4 : 1 }}>
                       {it.name}
                     </div>
                   ))}
-                  {list.length > 3 && <div style={{ fontSize: 10, color: '#7a7f8c' }}>{t('还有')}{list.length - 3} {t('条…')}</div>}
+                  {list.length > 3 && <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{t('还有')}{list.length - 3} {t('条…')}</div>}
                 </div>
               );
             })}
@@ -241,7 +241,7 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                   style={{
                     borderRadius: 8, padding: 8, fontSize: 12, cursor: 'pointer',
                     background: selected === c.key ? '#eef1fe' : '#fafbfc',
-                    border: c.isToday ? '2px solid #4f6ef7' : '1px solid #e6e8ef',
+                    border: c.isToday ? '2px solid #4f6ef7' : '1px solid var(--border)',
                     display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0,
                   }}>
                   <div style={{ fontWeight: c.isToday ? 800 : 600, color: c.isToday ? '#4f6ef7' : '#33333f', marginBottom: 6,
@@ -251,14 +251,14 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
                   </div>
                   <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
                     {list.length === 0 ? (
-                      <div style={{ color: '#a0a4b1', fontSize: 11, textAlign: 'center', padding: '12px 0' }}>{t('无条目')}</div>
+                      <div style={{ color: 'var(--text-faint)', fontSize: 11, textAlign: 'center', padding: '12px 0' }}>{t('无条目')}</div>
                     ) : list.map((it) => (
                       <div key={it.id} data-cal-item={it.id}
                         draggable
                         onDragStart={() => setDraggingId(it.id)}
                         onDragEnd={() => setDraggingId(null)}
                         onClick={(e) => { e.stopPropagation(); onOpenItem?.(it.id); }}
-                        style={{ background: '#fff', border: '1px solid #e6e8ef', borderRadius: 6, padding: '6px 8px',
+                        style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 8px',
                           marginBottom: 4, fontSize: 12, cursor: 'grab', opacity: draggingId === it.id ? 0.4 : 1,
                           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {it.name}
@@ -273,19 +273,19 @@ export function CalendarView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
       </div>
       {/* 当日侧栏 */}
       {selected && (
-        <div style={{ width: 280, borderLeft: '1px solid #e6e8ef', background: '#fff', padding: 16, overflow: 'auto' }}>
+        <div style={{ width: 280, borderLeft: '1px solid var(--border)', background: 'var(--bg-surface)', padding: 16, overflow: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
             <b style={{ fontSize: 14 }}>{selected}（{selItems.length}）</b>
             <button onClick={() => setSelected(null)} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
           </div>
-          {selItems.length === 0 && <div style={{ color: '#7a7f8c', fontSize: 13 }}>{t('这一天没有条目')}</div>}
+          {selItems.length === 0 && <div style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{t('这一天没有条目')}</div>}
           {selItems.map((it) => (
             <div key={it.id} data-cal-item={it.id}
               draggable
               onDragStart={() => setDraggingId(it.id)}
               onDragEnd={() => setDraggingId(null)}
               onClick={() => onOpenItem?.(it.id)}
-              style={{ border: '1px solid #e6e8ef', borderRadius: 8, padding: '8px 10px', marginBottom: 8,
+              style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', marginBottom: 8,
                 cursor: 'pointer', fontSize: 13, opacity: draggingId === it.id ? 0.4 : 1 }}>
               {it.name}
             </div>

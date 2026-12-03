@@ -37,19 +37,19 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
 
   const chip = (active: boolean) => ({
     padding: '10px 16px', borderRadius: 10, fontSize: 13.5, cursor: 'pointer',
-    border: active ? '2px solid #4f6ef7' : '1px solid #e6e8ef',
+    border: active ? '2px solid #4f6ef7' : '1px solid var(--border)',
     background: active ? '#eef1fe' : '#fff', color: active ? '#4f6ef7' : '#444452', fontWeight: active ? 600 : 400,
   });
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,30,70,.45)', zIndex: 200,
       display: 'flex', alignItems: 'center', justifyContent: 'center' }} data-onboarding="1">
-      <div style={{ width: 520, background: '#fff', borderRadius: 16, padding: 28, boxShadow: '0 20px 60px rgba(0,0,0,.25)' }}>
-        <div style={{ fontSize: 11, color: '#a0a4b1', marginBottom: 6 }}>{t('第')}{step + 1} / 3 {t('步')}</div>
+      <div style={{ width: 520, background: 'var(--bg-surface)', borderRadius: 16, padding: 28, boxShadow: '0 20px 60px rgba(0,0,0,.25)' }}>
+        <div style={{ fontSize: 11, color: 'var(--text-faint)', marginBottom: 6 }}>{t('第')}{step + 1} / 3 {t('步')}</div>
         {step === 0 && (
           <>
             <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{t('欢迎来到 Manday')}</div>
-            <div style={{ fontSize: 13, color: '#7a7f8c', marginBottom: 18 }}>{t('3 个问题帮你搭好第一个看板（约 30 秒）')}</div>
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 18 }}>{t('3 个问题帮你搭好第一个看板（约 30 秒）')}</div>
             <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{t('你们团队大概多少人？')}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {[t('1-10 人'), t('11-50 人'), t('51-200 人')].map((s) => (
@@ -67,7 +67,7 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
               ))}
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20 }}>
-              <button onClick={() => setStep(0)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',
+              <button onClick={() => setStep(0)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)',
                 background: 'none', cursor: 'pointer', fontSize: 13 }}>{t('上一步')}</button>
               <button onClick={() => setStep(2)} style={{ padding: '8px 16px', borderRadius: 8, border: 'none',
                 background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>{t('下一步')}</button>
@@ -77,17 +77,17 @@ export function OnboardingModal({ userId, onDone }: { userId: string; onDone: (b
         {step === 2 && (
           <>
             <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{t('为你选好了模板')}</div>
-            <div style={{ background: '#f6f7fb', borderRadius: 10, padding: 14, margin: '10px 0 16px', fontSize: 13, lineHeight: 1.8 }}>
+            <div style={{ background: 'var(--bg-app)', borderRadius: 10, padding: 14, margin: '10px 0 16px', fontSize: 13, lineHeight: 1.8 }}>
               <b>{USE_CASES.find((u) => u.key === pick)?.boardName}</b>（{USE_CASES.find((u) => u.key === pick)?.label}）<br />
-              <span style={{ color: '#7a7f8c' }}>{t('内置列结构 + 分组 + 5 条示例条目——进来看一眼就懂怎么用')}</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('内置列结构 + 分组 + 5 条示例条目——进来看一眼就懂怎么用')}</span>
             </div>
             {err && <div style={{ background: '#fff1f0', color: '#e2445c', borderRadius: 8, padding: '8px 12px', fontSize: 12, marginBottom: 10 }}>{err}</div>}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <button onClick={() => setStep(1)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef',
+              <button onClick={() => setStep(1)} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)',
                 background: 'none', cursor: 'pointer', fontSize: 13 }}>{t('上一步')}</button>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={finish} data-onboarding-skip disabled={busy}
-                  style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
+                  style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-surface)',
                     cursor: 'pointer', fontSize: 13 }}>{t('跳过，稍后再说')}</button>
                 <button onClick={finish} disabled={busy} data-onboarding-create
                   style={{ padding: '8px 16px', borderRadius: 8, border: 'none',

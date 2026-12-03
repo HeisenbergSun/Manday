@@ -96,14 +96,14 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
 
   return (
     <aside style={{
-      width: 380, background: '#fff', borderLeft: '1px solid #e6e8ef', display: 'flex',
+      width: 380, background: 'var(--bg-surface)', borderLeft: '1px solid var(--border)', display: 'flex',
       flexDirection: 'column', flexShrink: 0,
     }}>
-      <header style={{ padding: '12px 16px', borderBottom: '1px solid #e6e8ef', display: 'flex', gap: 10, alignItems: 'center' }}>
+      <header style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 10, alignItems: 'center' }}>
         <div style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg,#4f6ef7,#9d3dd7)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="sparkle" size={16} color="#fff" strokeWidth={2.2} /></div>
         <div>
           <div style={{ fontSize: 14, fontWeight: 700 }}>{t('AI 助手')} · WorkBuddy</div>
-          <div style={{ fontSize: 11, color: '#7a7f8c' }}>{t('可读取看板数据回答逾期 / 负荷等问题')}</div>
+          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{t('可读取看板数据回答逾期 / 负荷等问题')}</div>
         </div>
       </header>
 
@@ -113,16 +113,16 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
             maxWidth: '88%', padding: '10px 13px', borderRadius: 12, fontSize: 13, whiteSpace: 'pre-wrap',
             alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
             background: m.role === 'user' ? '#4f6ef7' : '#f6f7fb', color: m.role === 'user' ? '#fff' : '#25272c',
-            border: m.role === 'user' ? 'none' : '1px solid #e6e8ef',
+            border: m.role === 'user' ? 'none' : '1px solid var(--border)',
           }}>
             {m.content}
             {m.confirm && !m.applied && (
-              <div style={{ border: '1px solid #e6e8ef', borderRadius: 10, padding: 10, marginTop: 8, background: '#fff', fontSize: 12 }}>
+              <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10, marginTop: 8, background: 'var(--bg-surface)', fontSize: 12 }}>
                 <b>✍️ {t('待确认')}：{m.confirm.tool}</b>
-                <div style={{ color: '#7a7f8c', marginTop: 4 }}>{m.confirm.summary}</div>
+                <div style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{m.confirm.summary}</div>
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 8 }}>
                   <button onClick={() => setMsgs((n) => { const x = [...n]; x[i] = { ...x[i], applied: false, confirm: undefined }; return x; })}
-                    style={{ padding: '4px 11px', borderRadius: 6, border: '1px solid #e6e8ef', background: 'none', cursor: 'pointer' }}>{t('取消')}</button>
+                    style={{ padding: '4px 11px', borderRadius: 6, border: '1px solid var(--border)', background: 'none', cursor: 'pointer' }}>{t('取消')}</button>
                   <button onClick={() => applyConfirm(i)}
                     style={{ padding: '4px 11px', borderRadius: 6, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer' }}>{t('确认执行')}</button>
                 </div>
@@ -131,21 +131,21 @@ export function AiSidebar({ boardId }: { boardId?: string }) {
             {m.applied && <div style={{ color: '#00c875', fontWeight: 600, fontSize: 12, marginTop: 6 }}>✓ {t('已执行')}（source: ai，{t('可在审计日志追溯并撤销')}）</div>}
           </div>
         ))}
-        {busy && <div style={{ alignSelf: 'flex-start', color: '#7a7f8c', fontSize: 13 }}>{t('AI 正在查询…')}</div>}
+        {busy && <div style={{ alignSelf: 'flex-start', color: 'var(--text-secondary)', fontSize: 13 }}>{t('AI 正在查询…')}</div>}
       </div>
 
-      <div style={{ padding: 12, borderTop: '1px solid #e6e8ef' }}>
+      <div style={{ padding: 12, borderTop: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
           {[t('哪些任务逾期了？'), t('各成员工作负荷如何？'), t('生成本周进展周报')].map((s) => (
             <button key={s} onClick={() => send(s)}
-              style={{ fontSize: 12, color: '#4f6ef7', background: '#eef1fe', border: 'none', borderRadius: 14, padding: '5px 11px', cursor: 'pointer' }}>{s}</button>
+              style={{ fontSize: 12, color: '#4f6ef7', background: 'var(--primary-soft)', border: 'none', borderRadius: 14, padding: '5px 11px', cursor: 'pointer' }}>{s}</button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <textarea value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
             placeholder={t('问我任何关于这个 Board 的问题…（Enter 发送，Shift+Enter 换行）')}
-            style={{ flex: 1, height: 64, border: '1px solid #e6e8ef', borderRadius: 10, padding: '9px 12px',
+            style={{ flex: 1, height: 64, border: '1px solid var(--border)', borderRadius: 10, padding: '9px 12px',
               fontSize: 13, resize: 'none', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           <button onClick={() => send()} disabled={busy || !input.trim()}
             title={t('发送')}

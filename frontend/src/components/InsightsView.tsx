@@ -38,7 +38,7 @@ export function InsightsView({ boardId, onOpenItem, onBack }: { boardId: string;
   }, [boardId]);
 
   if (!dashId) {
-    return <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('加载分析…')}</div>;
+    return <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('加载分析…')}</div>;
   }
   return <DashboardEditor dashboardId={dashId} onBack={onBack ?? (() => {})} onOpenItem={onOpenItem} />;
 }

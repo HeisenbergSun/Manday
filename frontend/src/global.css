@@ -1,4 +1,4 @@
-/* Manday 全局视觉基础 — 字体 / 阴影 / 过渡 / focus / 滚动条 */
+/* Manday 全局视觉基础 — 字体 / 阴影 / 过渡 / focus / 滚动条 / 语义色（明暗主题） */
 :root {
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -9,6 +9,34 @@
   --shadow-lg: 0 12px 32px rgba(20, 30, 70, 0.16);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+
+  /* 语义色（浅色主题） */
+  --bg-app: #f6f7fb;
+  --bg-surface: #ffffff;
+  --bg-hover: #f5f6fa;
+  --text-primary: #25272c;
+  --text-body: #33333f;
+  --text-secondary: #7a7f8c;
+  --text-faint: #a0a4b1;
+  --border: #e6e8ef;
+  --border-soft: #f0f1f5;
+  --primary: #4f6ef7;
+  --primary-soft: #eef1fe;
+}
+
+/* 深色主题 */
+:root[data-theme='dark'] {
+  --bg-app: #14171f;
+  --bg-surface: #1f2430;
+  --bg-hover: #262c38;
+  --text-primary: #e6e8ef;
+  --text-body: #d4d8e0;
+  --text-secondary: #9aa1b0;
+  --text-faint: #6b7280;
+  --border: #2c313d;
+  --border-soft: #262b35;
+  --primary: #6b85ff;
+  --primary-soft: #2a3550;
 }
 
 * { box-sizing: border-box; }
@@ -19,7 +47,8 @@ html, body, #root {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #25272c;
+  color: var(--text-primary);
+  background: var(--bg-app);
   font-size: 14px;
 }
 

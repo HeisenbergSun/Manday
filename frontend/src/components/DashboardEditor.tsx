@@ -81,7 +81,7 @@ function BarChart({ data, valueKey = 'value', colors = COLORS }: { data: any[]; 
     const s = (Number(v) || 0).toLocaleString();
     const len = s.length;
     const fs = len > 10 ? 9 : len > 7 ? 10 : 11;
-    return <span data-bar-value style={{ fontSize: fs, color: '#5a6072', whiteSpace: 'nowrap', lineHeight: 1.2 }} title={s}>{s}</span>;
+    return <span data-bar-value style={{ fontSize: fs, color: 'var(--text-secondary)', whiteSpace: 'nowrap', lineHeight: 1.2 }} title={s}>{s}</span>;
   };
   return (
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, height: 150, padding: '8px 0 2px' }}>
@@ -92,10 +92,10 @@ function BarChart({ data, valueKey = 'value', colors = COLORS }: { data: any[]; 
           <div style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
             <div data-bar-bar style={{ width: '100%', maxWidth: 52, height: `${Math.max((Number(d[valueKey]) / mx) * 100, 2)}%`, minHeight: 3, background: colors[i % colors.length], borderRadius: '4px 4px 0 0', transition: 'height .3s' }} />
           </div>
-          <span style={{ fontSize: 10, color: '#7a7f8c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', paddingTop: 4, paddingBottom: 2 }} title={d.label}>{d.label}</span>
+          <span style={{ fontSize: 10, color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', paddingTop: 4, paddingBottom: 2 }} title={d.label}>{d.label}</span>
         </div>
       ))}
-      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('暂无数据')}</span>}
+      {data.length === 0 && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>{t('暂无数据')}</span>}
     </div>
   );
 }
@@ -122,7 +122,7 @@ function PieChart({ data, colors = COLORS }: { data: { label: string; value: num
             <span style={{ width: 9, height: 9, borderRadius: 2, background: colors[i % colors.length], flexShrink: 0 }} />
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.label}</span>
             <b>{d.value}</b>
-            <span style={{ color: '#a0a4b1', width: 40, textAlign: 'right' }}>{Math.round((d.value / total) * 100)}%</span>
+            <span style={{ color: 'var(--text-faint)', width: 40, textAlign: 'right' }}>{Math.round((d.value / total) * 100)}%</span>
           </div>
         ))}
       </div>
@@ -185,10 +185,10 @@ function GanttChart({ data, onOpenItem, colors = COLORS }: { data: { id: string;
           <div style={{ flex: 1, height: 12, background: '#f0f1f5', borderRadius: 6, position: 'relative' }}>
             <div style={{ position: 'absolute', left: `${((days[i].s - min) / span) * 100}%`, width: `${Math.max(((days[i].e - days[i].s) / span) * 100, 3)}%`, height: '100%', background: colors[i % colors.length], borderRadius: 6 }} />
           </div>
-          <span style={{ fontSize: 10, color: '#a0a4b1', width: 60, textAlign: 'right' }}>{d.start?.slice(5)}</span>
+          <span style={{ fontSize: 10, color: 'var(--text-faint)', width: 60, textAlign: 'right' }}>{d.start?.slice(5)}</span>
         </div>
       ))}
-      {data.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('暂无数据')}</span>}
+      {data.length === 0 && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>{t('暂无数据')}</span>}
     </div>
   );
 }
@@ -234,23 +234,23 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
   };
 
   return (
-    <div data-widget={widget.type} style={{ height: '100%', boxSizing: 'border-box', background: '#fff', borderRadius: 12, border: '1px solid #e6e8ef', boxShadow: '0 1px 3px rgba(20,30,70,.06), 0 1px 2px rgba(20,30,70,.04)', padding: 14, display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 0, overflow: 'hidden' }}>
+    <div data-widget={widget.type} style={{ height: '100%', boxSizing: 'border-box', background: 'var(--bg-surface)', borderRadius: 12, border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(20,30,70,.06), 0 1px 2px rgba(20,30,70,.04)', padding: 14, display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 0, overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <b style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</b>
-        <span style={{ fontSize: 11, color: '#a0a4b1', whiteSpace: 'nowrap' }}>{boardIds.length ? `${boardIds.length} ${t('板')}` : ''}</span>
+        <span style={{ fontSize: 11, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{boardIds.length ? `${boardIds.length} ${t('板')}` : ''}</span>
         <span onClick={onEdit} title={t('编辑')} data-widget-edit style={{ cursor: 'pointer', color: '#4f6ef7', display: 'inline-flex' }}><Icon name="pencil" size={14} /></span>
-        {onDuplicate && <span onClick={onDuplicate} title={t('复制')} data-widget-dup style={{ cursor: 'pointer', color: '#7a7f8c', display: 'inline-flex' }}><Icon name="copy" size={14} /></span>}
+        {onDuplicate && <span onClick={onDuplicate} title={t('复制')} data-widget-dup style={{ cursor: 'pointer', color: 'var(--text-secondary)', display: 'inline-flex' }}><Icon name="copy" size={14} /></span>}
         <span onClick={onDelete} title={t('删除')} style={{ cursor: 'pointer', color: '#e2445c', fontSize: 13 }}>✕</span>
       </div>
       <div style={{ flex: 1, overflow: 'hidden', position: 'relative', zIndex: 0 }}>
         {err && <span style={{ color: '#e2445c', fontSize: 12 }}>{t('加载失败')}</span>}
-        {!data && !err && <span style={{ color: '#a0a4b1', fontSize: 12 }}>{t('加载中…')}</span>}
+        {!data && !err && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>{t('加载中…')}</span>}
         {data && widget.type === 'number' && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {(Array.isArray(data.items) ? data.items : [{ label: t('合计'), value: data.value }]).map((it: any) => (
               <div key={it.label}>
                 <div style={{ fontSize: 26, fontWeight: 800, color: colors[0] }}>{fmtNum(it.value, widget.config?.decimals)}</div>
-                <div style={{ fontSize: 11, color: '#7a7f8c' }}>{it.label}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{it.label}</div>
               </div>
             ))}
           </div>
@@ -258,7 +258,7 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
         {data && widget.type === 'battery' && (
           <div>{data.map((b: any) => (
             <div key={b.id} style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 3 }}><b>{b.name}</b><span style={{ color: '#7a7f8c' }}>{b.percent}%</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 3 }}><b>{b.name}</b><span style={{ color: 'var(--text-secondary)' }}>{b.percent}%</span></div>
               <div style={{ height: 8, background: '#eef0f5', borderRadius: 4 }}><div style={{ width: `${b.percent}%`, height: '100%', borderRadius: 4, background: b.percent >= 80 ? '#00c875' : b.percent >= 40 ? '#579bfc' : '#fdab3d' }} /></div>
             </div>
           ))}</div>
@@ -274,21 +274,21 @@ function WidgetCard({ dashboardId, widget, onDelete, onEdit, onDuplicate, onResi
             <div key={r.id} onClick={() => onOpenItem?.(r.id)} title={t('点击打开条目详情')}
               style={{ display: 'flex', gap: 8, fontSize: 12, padding: '4px 0', borderBottom: '1px solid #f5f6fa', cursor: 'pointer' }}>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-              <span style={{ color: '#a0a4b1', fontSize: 11 }}>{r.board}</span>
+              <span style={{ color: 'var(--text-faint)', fontSize: 11 }}>{r.board}</span>
             </div>
           ))}</div>
         )}
         {data && widget.type === 'rank' && (
           <div>{data.map((r: any, i: number) => (
             <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 4 }}>
-              <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} {t('条')}</span>
+              <span style={{ color: 'var(--text-faint)', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: 'var(--text-secondary)' }}>{r.cnt} {t('条')}</span>
             </div>
           ))}</div>
         )}
         {data && widget.type === 'activity' && (
           <div>{data.map((a: any, i: number) => (
             <div key={i} style={{ fontSize: 12, marginBottom: 5, display: 'flex', gap: 5 }}>
-              <b>{a.actor}</b><span style={{ color: '#7a7f8c' }}>{a.action.replace(/item\.|board\./g, '')}</span>
+              <b>{a.actor}</b><span style={{ color: 'var(--text-secondary)' }}>{a.action.replace(/item\.|board\./g, '')}</span>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.target}</span>
             </div>
           ))}</div>
@@ -407,11 +407,11 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
   return (
     <div style={{ padding: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-        <button onClick={onBack} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: '#7a7f8c' }}>←</button>
+        <button onClick={onBack} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-secondary)' }}>←</button>
         {renaming ? (
           <input data-dash-rename-input autoFocus value={dashName} onChange={(e) => setDashName(e.target.value)} onBlur={commitRename}
             onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRenaming(false); }}
-            style={{ fontSize: 17, fontWeight: 700, padding: '3px 8px', borderRadius: 8, border: '1px solid #4f6ef7', outline: 'none', color: '#25272c' }} />
+            style={{ fontSize: 17, fontWeight: 700, padding: '3px 8px', borderRadius: 8, border: '1px solid #4f6ef7', outline: 'none', color: 'var(--text-primary)' }} />
         ) : (
           <b data-dash-rename onClick={startRename} title={t('点击重命名')}
             style={{ fontSize: 17, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'text' }}>
@@ -419,7 +419,7 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
             <Icon name="pencil" size={13} color="#a0a4b1" />
           </b>
         )}
-        <span style={{ fontSize: 12, color: '#7a7f8c' }}>{dash?.widgets.length ?? 0} {t('个图表 · 拖拽排序 · 右下角调整大小')}</span>
+        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{dash?.widgets.length ?? 0} {t('个图表 · 拖拽排序 · 右下角调整大小')}</span>
         <button data-add-widget onClick={() => setEditing('new')}
           style={{ marginLeft: 'auto', padding: '8px 16px', borderRadius: 8, border: 'none', background: '#4f6ef7', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
           {t('＋ 添加图表')}
@@ -427,7 +427,7 @@ export function DashboardEditor({ dashboardId, onBack, onOpenItem }: { dashboard
       </div>
       {err && <div style={{ color: '#e2445c', fontSize: 12, marginBottom: 10 }}>{err}</div>}
       {dash?.widgets.length === 0 && (
-        <div style={{ padding: 60, textAlign: 'center', color: '#7a7f8c', fontSize: 14 }}>
+        <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 14 }}>
           {t('还没有图表——点「＋ 添加图表」手动搭建，或')}
           <button data-template-trigger onClick={() => setTemplateOpen(true)}
             style={{ border: 'none', background: 'none', color: '#4f6ef7', cursor: 'pointer', fontSize: 14, fontWeight: 600, textDecoration: 'underline' }}>
@@ -485,24 +485,24 @@ function TemplateModal({ boards, onClose, onCreate }: {
   const [boardId, setBoardId] = useState('');
   return (
     <div data-template-modal onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,18,30,.4)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxHeight: '88vh', overflow: 'auto', background: '#fff', borderRadius: 14, padding: 22 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxHeight: '88vh', overflow: 'auto', background: 'var(--bg-surface)', borderRadius: 14, padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <b style={{ fontSize: 15 }}>{t('从模板创建')}</b>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
         </div>
-        <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 6 }}>{t('数据源 Board（模板图表将绑定到这个 Board）')}</div>
+        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>{t('数据源 Board（模板图表将绑定到这个 Board）')}</div>
         <select value={boardId} onChange={(e) => setBoardId(e.target.value)}
-          style={{ width: '100%', padding: '9px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13, marginBottom: 16 }}>
+          style={{ width: '100%', padding: '9px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13, marginBottom: 16 }}>
           <option value="">{t('选择 Board…')}</option>
           {boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
         {TEMPLATES.map((tpl) => (
           <div key={tpl.name} data-template={tpl.name} onClick={() => { if (boardId) onCreate(tpl, boardId); }}
-            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, border: '1px solid #e6e8ef', borderRadius: 10, cursor: boardId ? 'pointer' : 'not-allowed', marginBottom: 10, opacity: boardId ? 1 : 0.55 }}>
+            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, border: '1px solid var(--border)', borderRadius: 10, cursor: boardId ? 'pointer' : 'not-allowed', marginBottom: 10, opacity: boardId ? 1 : 0.55 }}>
             <Icon name={tpl.icon} size={22} color="#4f6ef7" />
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>{tpl.name}</div>
-              <div style={{ fontSize: 12, color: '#7a7f8c' }}>{tpl.desc}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{tpl.desc}</div>
             </div>
             <span style={{ color: '#4f6ef7', fontSize: 13 }}>{t('创建 →')}</span>
           </div>
@@ -516,22 +516,22 @@ function TemplateModal({ boards, onClose, onCreate }: {
 function PreviewPane({ type, data, loading, error, decimals, theme }: { type: string; data: any; loading: boolean; error: string; decimals?: number | ''; theme?: string }) {
   const arr = (d: any) => Array.isArray(d) ? d : [];
   const colors = getColors(theme);
-  if (!type) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('选择图表类型后实时预览')}</div>;
-  if (loading) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('预览加载中…')}</div>;
-  if (error) return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
+  if (!type) return <div style={{ color: 'var(--text-faint)', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('选择图表类型后实时预览')}</div>;
+  if (loading) return <div style={{ color: 'var(--text-faint)', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('预览加载中…')}</div>;
+  if (error) return <div style={{ color: 'var(--text-faint)', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
   if (type === 'number') return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
       {(Array.isArray(data?.items) ? data.items : [{ label: t('合计'), value: data?.value }]).map((it: any) => (
         <div key={it.label}>
           <div style={{ fontSize: 22, fontWeight: 800, color: colors[0] }}>{fmtNum(it.value, decimals)}</div>
-          <div style={{ fontSize: 11, color: '#7a7f8c' }}>{it.label}</div>
+          <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{it.label}</div>
         </div>
       ))}
     </div>
   );
   if (type === 'battery') return <div>{arr(data).map((b: any) => (
     <div key={b.id} style={{ marginBottom: 7 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 3 }}><b>{b.name}</b><span style={{ color: '#7a7f8c' }}>{b.percent}%</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 3 }}><b>{b.name}</b><span style={{ color: 'var(--text-secondary)' }}>{b.percent}%</span></div>
       <div style={{ height: 8, background: '#eef0f5', borderRadius: 4 }}><div style={{ width: `${b.percent}%`, height: '100%', borderRadius: 4, background: b.percent >= 80 ? '#00c875' : b.percent >= 40 ? '#579bfc' : '#fdab3d' }} /></div>
     </div>
   ))}</div>;
@@ -544,21 +544,21 @@ function PreviewPane({ type, data, loading, error, decimals, theme }: { type: st
   if (type === 'table') return <div>{arr(data).map((r: any) => (
     <div key={r.id} style={{ display: 'flex', gap: 8, fontSize: 12, padding: '3px 0', borderBottom: '1px solid #f5f6fa' }}>
       <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-      <span style={{ color: '#a0a4b1', fontSize: 11 }}>{r.board}</span>
+      <span style={{ color: 'var(--text-faint)', fontSize: 11 }}>{r.board}</span>
     </div>
   ))}</div>;
   if (type === 'rank') return <div>{arr(data).map((r: any, i: number) => (
     <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 3 }}>
-      <span style={{ color: '#a0a4b1', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: '#7a7f8c' }}>{r.cnt} {t('条')}</span>
+      <span style={{ color: 'var(--text-faint)', width: 16 }}>{i + 1}</span><b style={{ flex: 1 }}>{r.name}</b><span style={{ color: 'var(--text-secondary)' }}>{r.cnt} {t('条')}</span>
     </div>
   ))}</div>;
   if (type === 'activity') return <div>{arr(data).map((a: any, i: number) => (
     <div key={i} style={{ fontSize: 12, marginBottom: 4, display: 'flex', gap: 5 }}>
-      <b>{a.actor}</b><span style={{ color: '#7a7f8c' }}>{a.action?.replace(/item\.|board\./g, '')}</span>
+      <b>{a.actor}</b><span style={{ color: 'var(--text-secondary)' }}>{a.action?.replace(/item\.|board\./g, '')}</span>
       <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.target}</span>
     </div>
   ))}</div>;
-  return <div style={{ color: '#a0a4b1', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
+  return <div style={{ color: 'var(--text-faint)', fontSize: 12, textAlign: 'center', padding: 18 }}>{t('暂无可预览数据')}</div>;
 }
 
 function WidgetConfigModal({ boards, initial, onClose, onSave }: {
@@ -641,21 +641,21 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
   }, [type, JSON.stringify(boardIds), groupBy, metric, metricColumn, column, JSON.stringify(aggs), dateColumn, startColumn, endColumn, limit, decimals, theme]);
 
   const select = (v: string, onChange: (s: string) => void, opts: string[], placeholder: string) => (
-    <select value={v} onChange={(e) => onChange(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
+    <select value={v} onChange={(e) => onChange(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13 }}>
       <option value="">{placeholder}</option>
       {opts.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
   );
   const field = (label: string, el: React.ReactNode) => (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>{label}</div>
       {el}
     </div>
   );
 
   return (
     <div data-widget-modal onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,18,30,.4)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 640, maxHeight: '88vh', overflow: 'auto', background: '#fff', borderRadius: 14, padding: 22 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 640, maxHeight: '88vh', overflow: 'auto', background: 'var(--bg-surface)', borderRadius: 14, padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <b style={{ fontSize: 15 }}>{isEdit ? t('编辑图表') : t('添加图表')}</b>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
@@ -665,24 +665,24 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, marginBottom: 16 }}>
           {WIDGET_TYPES.map((t) => (
             <div key={t.type} data-widget-type={t.type} onClick={() => setType(t.type)}
-              style={{ padding: 10, border: type === t.type ? '2px solid #4f6ef7' : '1px solid #e6e8ef', borderRadius: 10, cursor: 'pointer', textAlign: 'center', background: type === t.type ? '#eef1fe' : '#fafbfd' }}>
+              style={{ padding: 10, border: type === t.type ? '2px solid #4f6ef7' : '1px solid var(--border)', borderRadius: 10, cursor: 'pointer', textAlign: 'center', background: type === t.type ? '#eef1fe' : '#fafbfd' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 2 }}><Icon name={t.icon} size={20} color={type === t.type ? '#4f6ef7' : '#5a6072'} /></div>
               <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4 }}>{t.label}</div>
             </div>
           ))}
         </div>
 
-        {field(t('标题'), <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('可选')} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }} />)}
+        {field(t('标题'), <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('可选')} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13 }} />)}
 
         {needsBoard && field(t('数据源 Board（可多选，跨 Board 按同名列聚合）'), (
-          <div style={{ maxHeight: 150, overflow: 'auto', border: '1px solid #e6e8ef', borderRadius: 8, padding: 6 }}>
+          <div style={{ maxHeight: 150, overflow: 'auto', border: '1px solid var(--border)', borderRadius: 8, padding: 6 }}>
             {boards.map((b) => (
               <label key={b.id} data-board-option={b.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', fontSize: 13, cursor: 'pointer', borderRadius: 6 }}>
                 <input type="checkbox" checked={boardIds.includes(b.id)} onChange={() => toggleBoard(b.id)} />
                 <span>{b.name}</span>
               </label>
             ))}
-            {boards.length === 0 && <span style={{ color: '#a0a4b1', fontSize: 12, padding: 6 }}>{t('暂无 Board')}</span>}
+            {boards.length === 0 && <span style={{ color: 'var(--text-faint)', fontSize: 12, padding: 6 }}>{t('暂无 Board')}</span>}
           </div>
         ))}
 
@@ -753,7 +753,7 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
         {type === 'table' && field(t('显示条数'), select(String(limit), (s) => setLimit(Number(s)), ['10', '20', '50'], t('条数')))}
 
         {['number', 'bar', 'pie', 'line', 'area', 'combo', 'gantt'].includes(type) && field(t('颜色主题'), (
-          <select data-widget-theme value={theme} onChange={(e) => setTheme(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 13 }}>
+          <select data-widget-theme value={theme} onChange={(e) => setTheme(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13 }}>
             <option value="default">{t('默认蓝')}</option>
             <option value="ocean">{t('海洋蓝')}</option>
             <option value="sunset">{t('日落橙')}</option>
@@ -762,8 +762,8 @@ function WidgetConfigModal({ boards, initial, onClose, onSave }: {
         ))}
 
         {type && (
-          <div data-widget-preview style={{ border: '1px solid #e6e8ef', borderRadius: 10, padding: 12, background: '#fafbfd', marginTop: 4 }}>
-            <div style={{ fontSize: 12, color: '#5a6072', marginBottom: 8, fontWeight: 600 }}>{t('实时预览')}</div>
+          <div data-widget-preview style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, background: 'var(--bg-app)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8, fontWeight: 600 }}>{t('实时预览')}</div>
             <PreviewPane type={type} data={preview} loading={previewLoading} error={previewErr} decimals={decimals} theme={theme} />
           </div>
         )}

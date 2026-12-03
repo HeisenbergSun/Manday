@@ -234,7 +234,7 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
           {n[0]?.toUpperCase()}
         </span>
       ))}
-      {r.peopleNames.length > 3 && <span style={{ fontSize: 9, color: '#7a7f8c' }}>+{r.peopleNames.length - 3}</span>}
+      {r.peopleNames.length > 3 && <span style={{ fontSize: 9, color: 'var(--text-secondary)' }}>+{r.peopleNames.length - 3}</span>}
     </span>
   ) : null;
 
@@ -246,8 +246,8 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
         {isGroup && (
           <div onClick={() => setCollapsed((c) => ({ ...c, [key]: !c[key] }))}
             style={{ display: 'flex', alignItems: 'center', height: ROW_H, background: '#f3f4f9',
-              borderBottom: '1px solid #eef0f5', cursor: 'pointer' }}>
-            <div style={{ width: LABEL_W, flexShrink: 0, padding: '0 10px', fontSize: 12.5, fontWeight: 700, color: '#33333f',
+              borderBottom: '1px solid var(--border-soft)', cursor: 'pointer' }}>
+            <div style={{ width: LABEL_W, flexShrink: 0, padding: '0 10px', fontSize: 12.5, fontWeight: 700, color: 'var(--text-body)',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {isCollapsed ? '▸ ' : '▾ '}{label}（{list.length}）
             </div>
@@ -256,8 +256,8 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
         {!isGroup && (() => {
           const r = list[0];
           return (
-            <div style={{ display: 'flex', alignItems: 'center', height: ROW_H, background: '#fff',
-              borderBottom: '1px solid #eef0f5' }}>
+            <div style={{ display: 'flex', alignItems: 'center', height: ROW_H, background: 'var(--bg-surface)',
+              borderBottom: '1px solid var(--border-soft)' }}>
               <div style={{ width: LABEL_W, flexShrink: 0, padding: '0 10px', fontSize: 13, color: '#444452',
                 display: 'flex', alignItems: 'center' }}>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
@@ -268,8 +268,8 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
           );
         })()}
         {isGroup && !isCollapsed && list.map((r) => (
-          <div key={r.id} style={{ display: 'flex', alignItems: 'center', height: ROW_H, background: '#fff',
-            borderBottom: '1px solid #eef0f5' }}>
+          <div key={r.id} style={{ display: 'flex', alignItems: 'center', height: ROW_H, background: 'var(--bg-surface)',
+            borderBottom: '1px solid var(--border-soft)' }}>
             <div style={{ width: LABEL_W, flexShrink: 0, padding: '0 10px 0 26px', fontSize: 13, color: '#444452',
               display: 'flex', alignItems: 'center' }}>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
@@ -305,21 +305,21 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
   }, [rowsWithDeps, groups, collapsed, items]);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-surface)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px' }}>
         <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="gantt" size={16} color="#4f6ef7" />{t('甘特视图')}</b>
-        <span style={{ fontSize: 12, color: '#7a7f8c' }}>
+        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           {t('按「')}{startCol?.name ?? '—'}」{endCol ? `～「${endCol.name}」` : ''}{t('列展示')} · {rows.length} {t('条')} · {t('红色已逾期')} · {t('灰色已完成')} · {t('黄色虚线⤴被前置阻塞')} · {t('拖条平移/边缘拉伸改日期')}
         </span>
         {toast && <span data-gantt-toast style={{ fontSize: 12, color: '#4f6ef7' }}>{toast}</span>}
       </div>
       {/* 周刻度表头 */}
-      <div style={{ display: 'flex', borderBottom: '1px solid #e6e8ef' }}>
-        <div style={{ width: LABEL_W, flexShrink: 0, padding: '4px 10px', fontSize: 11, color: '#7a7f8c', fontWeight: 600 }}>{t('条目')}</div>
+      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ width: LABEL_W, flexShrink: 0, padding: '4px 10px', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 }}>{t('条目')}</div>
         <div style={{ position: 'relative', width: timelineWidth, height: 26, overflow: 'hidden' }}>
           {weekTicks.map((t, i) => (
-            <div key={i} style={{ position: 'absolute', left: t.left, top: 4, fontSize: 11, color: '#7a7f8c',
-              borderLeft: '1px solid #eef0f5', paddingLeft: 4 }}>{t.label}</div>
+            <div key={i} style={{ position: 'absolute', left: t.left, top: 4, fontSize: 11, color: 'var(--text-secondary)',
+              borderLeft: '1px solid var(--border-soft)', paddingLeft: 4 }}>{t.label}</div>
           ))}
         </div>
       </div>
@@ -328,8 +328,8 @@ export function GanttView({ onOpenItem }: { onOpenItem?: (itemId: string) => voi
         <div data-gantt-today="1" style={{ position: 'absolute', top: 0, left: LABEL_W + todayLeft, width: 2,
           height: Math.max((displayIds.length + groups.length + 2) * ROW_H, 160), background: '#ffb224', opacity: 0.6, zIndex: 5, pointerEvents: 'none' }} />
         {!startCol ? (
-          <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能以甘特图展示时间安排')}</div>
-        ) : body.length ? body : <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('还没有条目设置了日期')}</div>}
+          <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('这个 Board 还没有日期列——去表格视图添加一个「日期」列，条目就能以甘特图展示时间安排')}</div>
+        ) : body.length ? body : <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('还没有条目设置了日期')}</div>}
         {startCol && arrows.length > 0 && (
           <svg data-gantt-dep-arrows width={timelineWidth} height={displayIds.length * ROW_H + 40}
             style={{ position: 'absolute', left: LABEL_W, top: 0, pointerEvents: 'none', zIndex: 4, overflow: 'visible' }}>

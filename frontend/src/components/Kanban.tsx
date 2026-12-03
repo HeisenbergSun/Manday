@@ -75,8 +75,8 @@ function Card({ itemId, onOpenItem }: { itemId: string; onOpenItem?: (id: string
       title={t('点击打开条目详情')}
       style={{
         transform: transform ? `translate(${transform.x}px,${transform.y}px)` : undefined,
-        background: '#fff', borderRadius: 8, padding: '10px 12px', marginBottom: 8, cursor: 'grab',
-        boxShadow: '0 1px 3px rgba(20,30,70,.06)', border: '1px solid #e6e8ef',
+        background: 'var(--bg-surface)', borderRadius: 8, padding: '10px 12px', marginBottom: 8, cursor: 'grab',
+        boxShadow: '0 1px 3px rgba(20,30,70,.06)', border: '1px solid var(--border)',
         position: 'relative', overflow: 'hidden',
       }}>
       {statusLabel && (
@@ -94,7 +94,7 @@ function Card({ itemId, onOpenItem }: { itemId: string; onOpenItem?: (id: string
                   {n[0]?.toUpperCase()}
                 </span>
               ))}
-              {peopleNames.length > 3 && <span style={{ fontSize: 10, color: '#7a7f8c', marginLeft: 2 }}>+{peopleNames.length - 3}</span>}
+              {peopleNames.length > 3 && <span style={{ fontSize: 10, color: 'var(--text-secondary)', marginLeft: 2 }}>+{peopleNames.length - 3}</span>}
             </span>
           )}
           {dateVal && (
@@ -109,11 +109,11 @@ function Card({ itemId, onOpenItem }: { itemId: string; onOpenItem?: (id: string
             </span>
           )}
           {tagsList.slice(0, 2).map((t) => (
-            <span key={t} style={{ background: '#eef1fe', color: '#4f6ef7', borderRadius: 10, padding: '1px 7px', fontSize: 10 }}>{t}</span>
+            <span key={t} style={{ background: 'var(--primary-soft)', color: '#4f6ef7', borderRadius: 10, padding: '1px 7px', fontSize: 10 }}>{t}</span>
           ))}
-          {tagsList.length > 2 && <span style={{ fontSize: 10, color: '#7a7f8c' }}>+{tagsList.length - 2}</span>}
+          {tagsList.length > 2 && <span style={{ fontSize: 10, color: 'var(--text-secondary)' }}>+{tagsList.length - 2}</span>}
           {numVal != null && numCol && (
-            <span style={{ background: '#f0f1f5', color: '#33333f', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
+            <span style={{ background: '#f0f1f5', color: 'var(--text-body)', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
               {String(numVal)}
             </span>
           )}
@@ -136,7 +136,7 @@ function BucketColumn({ id, name, color, items, wipLimit, collapsed, onToggle, o
     return (
       <div onClick={onToggle} data-kanban-col={id} style={{
         width: 44, background: '#eef0f5', borderRadius: 10, padding: '10px 6px',
-        textAlign: 'center', cursor: 'pointer', writingMode: 'vertical-rl', fontSize: 12, fontWeight: 600, color: '#7a7f8c',
+        textAlign: 'center', cursor: 'pointer', writingMode: 'vertical-rl', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
       }}>
         <span style={{ writingMode: 'vertical-rl' }}>{name} ({count})</span>
@@ -158,13 +158,13 @@ function BucketColumn({ id, name, color, items, wipLimit, collapsed, onToggle, o
           {count}{wipLimit != null ? ` / ${wipLimit}` : ''}
         </span>
         <button onClick={onToggle} title={t('折叠列')} data-kanban-collapse={id}
-          style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, color: '#7a7f8c', padding: 0, lineHeight: 1 }}>◀</button>
+          style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 13, color: 'var(--text-secondary)', padding: 0, lineHeight: 1 }}>◀</button>
       </div>
       {overWip && (
         <div style={{ fontSize: 10, color: '#e2445c', marginBottom: 6, fontWeight: 600 }}>{t('超出 WIP 限制')}</div>
       )}
       {items.length === 0 ? (
-        <div style={{ textAlign: 'center', color: '#a0a4b1', fontSize: 12, padding: '20px 0', border: '2px dashed #d5d9e3', borderRadius: 8 }}>
+        <div style={{ textAlign: 'center', color: 'var(--text-faint)', fontSize: 12, padding: '20px 0', border: '2px dashed #d5d9e3', borderRadius: 8 }}>
           {t('拖拽条目到此处')}
         </div>
       ) : (
@@ -262,7 +262,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
       }
       if (col.type === 'checkbox') {
         map.set('true', { name: t('已勾选'), color: '#00a25b', items: [] });
-        map.set('false', { name: t('未勾选'), color: '#7a7f8c', items: [] });
+        map.set('false', { name: t('未勾选'), color: 'var(--text-secondary)', items: [] });
       }
       for (const it of items) {
         const v = it.values?.[col.id];
@@ -350,13 +350,13 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', gap: 8, padding: '10px 14px 0', alignItems: 'center', flexWrap: 'wrap' }}>
         <button data-kanban-mode="group" onClick={() => switchMode('group')}
-          style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
+          style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12,
             background: mode === 'group' ? '#eef1fe' : '#fff', color: mode === 'group' ? '#4f6ef7' : '#7a7f8c', cursor: 'pointer' }}>
           {t('按分组')}
         </button>
         {statusCol && (
           <button data-kanban-mode="status" onClick={() => switchMode('status')}
-            style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
+            style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12,
               background: mode === 'status' ? '#eef1fe' : '#fff', color: mode === 'status' ? '#4f6ef7' : '#7a7f8c', cursor: 'pointer' }}>
             {t('按状态（')}{statusCol.name}）
           </button>
@@ -364,20 +364,20 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
         {statusCols.length > 1 && (
           <select data-kanban-status-col value={statusCol?.id ?? ''} onChange={(e) => switchStatusCol(e.target.value)}
             title={t('绑定「按状态」使用的状态列')}
-            style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12, color: '#4f6ef7', background: '#fff', cursor: 'pointer' }}>
+            style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12, color: '#4f6ef7', background: 'var(--bg-surface)', cursor: 'pointer' }}>
             {statusCols.map((c: any) => <option key={c.id} value={c.id}>{t('状态列：')}{c.name}</option>)}
           </select>
         )}
         {groupableCols.length > 0 && (
           <select data-kanban-groupby value={mode === 'column' ? groupByColId : ''} onChange={(e) => switchGroupCol(e.target.value)}
-            style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12,
+            style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12,
               background: mode === 'column' ? '#eef1fe' : '#fff', color: '#4f6ef7', cursor: 'pointer' }}>
             <option value="">{t('按列分桶…')}</option>
             {groupableCols.map((c: any) => <option key={c.id} value={c.id}>{c.name}（{c.type}）</option>)}
           </select>
         )}
         {toast && <span style={{ fontSize: 12, color: '#4f6ef7' }}>{toast}</span>}
-        <span style={{ fontSize: 11, color: '#7a7f8c', marginLeft: 'auto' }}>
+        <span style={{ fontSize: 11, color: 'var(--text-secondary)', marginLeft: 'auto' }}>
           {t('共')}{buckets.reduce((s, b) => s + b.items.length, 0)} {t('条目')} · {t('拖拽卡片切换列')} · {t('点击 ◀ 折叠列')}
         </span>
       </div>
@@ -389,7 +389,7 @@ export function Kanban({ groups, boardId, onOpenItem }: { groups: { id: string; 
               onToggle={() => toggleCollapse(b.id)} onOpenItem={onOpenItem} />
           ))}
           {buckets.length === 0 && (
-            <div style={{ color: '#7a7f8c', fontSize: 13, padding: 40 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 13, padding: 40 }}>
               {mode === 'column' && !groupByColId ? t('选择一个列来按其值分桶') : t('没有可用数据')}
             </div>
           )}

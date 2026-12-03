@@ -92,7 +92,7 @@ function SentenceRule({ boardId, onDone, flash }: { boardId: string; onDone: () 
   );
 
   return (
-    <div style={{ background: '#f6f7fb', borderRadius: 10, padding: 12 }}>
+    <div style={{ background: 'var(--bg-app)', borderRadius: 10, padding: 12 }}>
       <b style={{ fontSize: 13 }}>{t('用一句话创建自动化')}</b>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 13, lineHeight: 2 }}>
         <b>{t('当')}</b>
@@ -170,7 +170,7 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
   };
 
   return (
-    <div data-automation-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 60, background: '#fff', borderRadius: 12,
+    <div data-automation-panel="1" style={{ position: 'absolute', top: 52, left: 12, zIndex: 60, background: 'var(--bg-surface)', borderRadius: 12,
       boxShadow: '0 8px 30px rgba(20,30,70,.15)', padding: 16, width: 560, maxHeight: '72vh', overflow: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
         <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="bolt" size={15} strokeWidth={2} color="#4f6ef7" />{t('自动化')}</b>
@@ -178,16 +178,16 @@ export function AutomationPanel({ boardId, onClose, flash }: { boardId: string; 
       </div>
       <SentenceRule boardId={boardId} onDone={load} flash={flash} />
       <b style={{ fontSize: 13, display: 'block', margin: '14px 0 6px' }}>{t('本 Board 的自动化')}（{rules.length}）</b>
-      {rules.length === 0 && <div style={{ fontSize: 12, color: '#7a7f8c' }}>{t('还没有自动化——用上面的句子创建一个')}</div>}
+      {rules.length === 0 && <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{t('还没有自动化——用上面的句子创建一个')}</div>}
       {rules.map((r) => (
         <div key={r.id} data-auto-rule={r.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0',
-          borderBottom: '1px solid #f0f1f5', fontSize: 13 }}>
+          borderBottom: '1px solid var(--border-soft)', fontSize: 13 }}>
           <span style={{ flex: 1 }}>{pretty(r)}</span>
           <button onClick={() => remove(r.id, r.name || t('自动化'))} title={t('删除')}
             style={{ border: 'none', background: 'none', color: '#e2445c', cursor: 'pointer', fontSize: 13 }}>✕</button>
         </div>
       ))}
-      <div style={{ marginTop: 10, fontSize: 12, color: '#7a7f8c', lineHeight: 1.7 }}>
+      <div style={{ marginTop: 10, fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
         {t('规则由后台异步执行（触发 → 匹配 → 动作），全部动作记录在审计日志')}
       </div>
     </div>

@@ -49,6 +49,12 @@ if (typeof document !== 'undefined' && !document.documentElement.dataset.tokens)
   document.documentElement.dataset.tokens = '1';
 }
 
+/** 应用已保存的主题（深色/浅色），模块加载时执行一次 */
+if (typeof document !== 'undefined') {
+  const saved = localStorage.getItem('manday_theme');
+  if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
+}
+
 /** status 列的 done 标签集合：settings.doneLabels 优先，否则回退「已完成/Done」 */
 export function doneLabelsOf(settings: any): Set<string> {
   const dl = settings?.doneLabels;

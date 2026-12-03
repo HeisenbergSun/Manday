@@ -412,4 +412,4 @@ export function errText(code: string): string {
   return useI18n.getState().lang === 'zh' ? e.zh : e.en;
 }
 
-extendDict({ '查看全部': 'View all', '通知中心': 'Notifications', '暂无通知': 'No notifications' });
+extendDict({ '查看全部': 'View all', '通知中心': 'Notifications', '暂无通知': 'No notifications', '主题': 'Theme', '浅色': 'Light', '深色': 'Dark' });

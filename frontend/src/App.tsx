@@ -44,20 +44,20 @@ function TrashView({ boardId }: { boardId: string }) {
   return (
     <div style={{ padding: 20 }}>
       <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="trash" size={16} /> {t('回收站')}（{rows.length}）</div>
-      {msg && <div style={{ background: '#eef1fe', color: '#4f6ef7', borderRadius: 8, padding: '7px 12px',
+      {msg && <div style={{ background: 'var(--primary-soft)', color: '#4f6ef7', borderRadius: 8, padding: '7px 12px',
         fontSize: 12, marginBottom: 10 }}>{msg}</div>}
       {rows.map((r) => (
         <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
-          background: '#fff', borderRadius: 10, border: '1px solid #e6e8ef', marginBottom: 8 }}>
+          background: 'var(--bg-surface)', borderRadius: 10, border: '1px solid var(--border)', marginBottom: 8 }}>
           <span style={{ flex: 1, fontSize: 13 }}>{r.name}</span>
-          <span style={{ color: '#7a7f8c', fontSize: 12 }}>
+          <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>
             {t('删除于')} {new Date(r.deleted_at).toLocaleString('zh-CN')}</span>
           <button onClick={() => restore([r.id])} style={{ padding: '5px 12px', borderRadius: 7,
-            border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 12 }}>{t('恢复')}</button>
+            border: '1px solid var(--border)', background: 'var(--bg-surface)', cursor: 'pointer', fontSize: 12 }}>{t('恢复')}</button>
         </div>
       ))}
       {rows.length === 0 && !msg && (
-        <div style={{ color: '#7a7f8c', fontSize: 13 }}>{t('回收站是空的')}</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{t('回收站是空的')}</div>
       )}
     </div>
   );
@@ -79,13 +79,13 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
   };
 
   return (
-    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f6f7fb' }}>
-      <div style={{ width: 360, background: '#fff', borderRadius: 16, padding: 36, boxShadow: '0 12px 40px rgba(20,30,70,.12)' }}>
+    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-app)' }}>
+      <div style={{ width: 360, background: 'var(--bg-surface)', borderRadius: 16, padding: 36, boxShadow: '0 12px 40px rgba(20,30,70,.12)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg,#4f6ef7,#7b5cf0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 18, boxShadow: '0 3px 10px rgba(79,110,247,.35)' }}>M</div>
-          <div style={{ fontWeight: 800, fontSize: 22, color: '#25272c', letterSpacing: .3 }}>Manday</div>
+          <div style={{ fontWeight: 800, fontSize: 22, color: 'var(--text-primary)', letterSpacing: .3 }}>Manday</div>
         </div>
-        <div style={{ color: '#7a7f8c', fontSize: 13, marginBottom: 26 }}>{t('轻量版工作管理平台')}</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 26 }}>{t('轻量版工作管理平台')}</div>
         <button onClick={devLogin} disabled={busy}
           style={{ width: '100%', padding: 12, borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#4f6ef7,#5b7cf6)', color: '#fff',
             fontSize: 15, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', boxShadow: '0 4px 12px rgba(79,110,247,.3)' }}>
@@ -95,15 +95,15 @@ function Login({ onLogin }: { onLogin: (u: { id: string; name: string; email: st
         {showManual && (
           <div style={{ marginTop: 16 }}>
             <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t('粘贴 JWT token')}
-              style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', fontSize: 12 }} />
+              style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid var(--border)', fontSize: 12 }} />
             <button onClick={() => { if (manual.trim()) { api.loginWithToken(manual.trim()); onLogin({ id: localStorage.getItem('userId') ?? '', name: t('Token 用户'), email: '' }); } }}
-              style={{ marginTop: 8, width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff', cursor: 'pointer', fontSize: 13 }}>
+              style={{ marginTop: 8, width: '100%', padding: 10, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-surface)', cursor: 'pointer', fontSize: 13 }}>
               {t('用 token 登录')}
             </button>
           </div>
         )}
         <button onClick={() => localStorage.setItem('manday_show_manual_login', showManual ? '0' : '1')}
-          style={{ marginTop: 16, border: 'none', background: 'none', color: '#7a7f8c', fontSize: 12, cursor: 'pointer' }}>
+          style={{ marginTop: 16, border: 'none', background: 'none', color: 'var(--text-secondary)', fontSize: 12, cursor: 'pointer' }}>
           {showManual ? t('收起手动登录') : t('SSO 未配置？手动粘贴 token →')}
         </button>
       </div>
@@ -212,46 +212,49 @@ export function App() {
   if (!user) return <Login onLogin={setUser} />;
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#f6f7fb' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-app)' }}>
       {/* #65 移动端适配样式 */}
       <style>{`
         [data-mobile-burger] { display: none; }
         @media (max-width: 768px) {
           [data-mobile-burger] { display: inline-flex; }
           [data-sidenav] { position: fixed; left: 0; top: 52px; bottom: 0; z-index: 90;
-            transform: translateX(-100%); transition: transform .2s; background: #fff;
+            transform: translateX(-100%); transition: transform .2s; background: var(--bg-surface);
             box-shadow: 4px 0 20px rgba(0,0,0,.12); }
           [data-sidenav].open { transform: none; }
           [data-sidenav-overlay] { display: none; }
           [data-sidenav-overlay].open { display: block; position: fixed; inset: 0; top: 52px; z-index: 80; background: rgba(15,18,30,.28); }
+          header { padding: 0 10px !important; gap: 8px !important; }
           header nav { overflow-x: auto; max-width: 55vw; }
           header [data-desktop-hint] { display: none !important; }
+          [data-view-tabs] { padding: 6px 8px 0 !important; }
+          [data-view-tabs] button { white-space: nowrap; flex-shrink: 0; padding: 7px 9px !important; }
         }
       `}</style>
-      <header style={{ height: 52, background: '#fff', borderBottom: '1px solid #e6e8ef', boxShadow: '0 1px 3px rgba(20,30,70,.04)', display: 'flex', alignItems: 'center', padding: '0 16px', gap: 16 }}>
+      <header style={{ height: 52, background: 'var(--bg-surface)', borderBottom: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(20,30,70,.04)', display: 'flex', alignItems: 'center', padding: '0 16px', gap: 16 }}>
         <button data-mobile-burger onClick={() => setMobileNavOpen((v) => !v)}
-          style={{ padding: '5px 9px', borderRadius: 8, border: '1px solid #e6e8ef', background: '#fff',
+          style={{ padding: '5px 9px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-surface)',
             cursor: 'pointer', fontSize: 15, alignItems: 'center' }}>☰</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg,#4f6ef7,#7b5cf0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14, boxShadow: '0 2px 8px rgba(79,110,247,.35)' }}>M</div>
-          <div style={{ fontWeight: 800, fontSize: 16, color: '#25272c', letterSpacing: .3 }}>Manday</div>
+          <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', letterSpacing: .3 }}>Manday</div>
         </div>
         <nav style={{ display: 'flex', gap: 4 }}>
           {activeDashboardId ? (
             <button onClick={() => setActiveDashboardId(null)}
               style={{ padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13,
-                background: '#eef1fe', color: '#4f6ef7', fontWeight: 600 }}>
+                background: 'var(--primary-soft)', color: '#4f6ef7', fontWeight: 600 }}>
               ← {t('返回')}
             </button>
           ) : workspaceDashboard || !activeBoard ? (
             <button onClick={() => { setWorkspaceDashboard(true); setActiveBoard(null); setActiveDashboardId(null); }}
               style={{ padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13,
-                background: '#e5eaff', color: '#4f6ef7', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                background: 'var(--primary-soft)', color: '#4f6ef7', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Icon name="workspace" size={15} />
               {t('工作台')}
             </button>
           ) : (
-            <span style={{ fontSize: 14, fontWeight: 600, color: '#25272c' }}>{activeBoard?.name}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>{activeBoard?.name}</span>
           )}
         </nav>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -289,16 +292,16 @@ export function App() {
             <DashboardEditor dashboardId={activeDashboardId} onBack={() => setActiveDashboardId(null)} onOpenItem={setDetailId} />
           ) : workspaceDashboard || !activeBoard ? (
             <div style={{ padding: 16, overflow: 'auto' }}>
-              <div style={{ fontSize: 17, fontWeight: 800, color: '#25272c', margin: '4px 4px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', margin: '4px 4px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Icon name="workspace" size={18} color="#4f6ef7" />
-                {t('工作台')} <span style={{ fontSize: 12, fontWeight: 400, color: '#7a7f8c' }}>· {t('跨')} {allBoards.length} {t('个 Board 的全局总览')}</span>
+                {t('工作台')} <span style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-secondary)' }}>· {t('跨')} {allBoards.length} {t('个 Board 的全局总览')}</span>
               </div>
               <DashboardPage boardIds={allBoards.map((b) => b.id)} onOpenItem={(id) => setDetailId(id)} />
             </div>
           ) : (
             <>
               {/* 视图切换栏（下移到 board 内容上方，所有视图可见） */}
-              <div style={{ display: 'flex', gap: 2, padding: '8px 16px 0', borderBottom: '1px solid #e6e8ef', background: '#fff', flexShrink: 0 }}>
+              <div data-view-tabs style={{ display: 'flex', gap: 2, padding: '8px 16px 0', borderBottom: '1px solid var(--border)', background: 'var(--bg-surface)', flexShrink: 0, overflowX: 'auto' }}>
                 {([
                   ['table', 'table', t('表格')],
                   ['kanban', 'kanban', t('看板')],

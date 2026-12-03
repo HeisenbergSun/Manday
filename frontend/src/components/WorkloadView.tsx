@@ -80,24 +80,24 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
   const heatLevel = (n: number) => n <= 0 ? '#f0f1f5' : n === 1 ? '#bcd0fb' : n <= 3 ? '#7f9cf8' : n <= 5 ? '#4f6ef7' : '#e2445c';
 
   return (
-    <div style={{ padding: 20, background: '#fff', height: '100%', overflow: 'auto' }} data-workload-root>
+    <div style={{ padding: 20, background: 'var(--bg-surface)', height: '100%', overflow: 'auto' }} data-workload-root>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
         <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="users" size={16} color="#4f6ef7" />Workload {t('工作量')}</b>
         {peopleCols.length > 1 && (
           <select value={peopleCol?.id} onChange={(e) => setColId(e.target.value)}
-            style={{ padding: '5px 8px', borderRadius: 7, border: '1px solid #e6e8ef', fontSize: 12 }}>
+            style={{ padding: '5px 8px', borderRadius: 7, border: '1px solid var(--border)', fontSize: 12 }}>
             {peopleCols.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
-        <span style={{ fontSize: 12, color: '#7a7f8c' }}>{t('按「')}{peopleCol?.name ?? ')—'}」{t('列统计')} · {t('总数')} / {t('已完成')} / {t('已逾期')}</span>
+        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{t('按「')}{peopleCol?.name ?? ')—'}」{t('列统计')} · {t('总数')} / {t('已完成')} / {t('已逾期')}</span>
       </div>
-      {!peopleCol && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('这个 Board 还没有人员列——去表格视图添加一个「人员」列即可统计工作量')}</div>}
-      {peopleCol && stats.length === 0 && <div style={{ padding: 40, color: '#7a7f8c', fontSize: 14 }}>{t('还没有条目分配人员')}</div>}
+      {!peopleCol && <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('这个 Board 还没有人员列——去表格视图添加一个「人员」列即可统计工作量')}</div>}
+      {peopleCol && stats.length === 0 && <div style={{ padding: 40, color: 'var(--text-secondary)', fontSize: 14 }}>{t('还没有条目分配人员')}</div>}
       {stats.map((s) => (
         <div key={s.name} style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 13, marginBottom: 4 }}>
             <b>{s.name}</b>
-            <span style={{ color: '#7a7f8c', fontSize: 12 }}>{s.total} {t('条')} · {s.done} {t('完成')}{ s.overdue ? ` · ${s.overdue} ${t('逾期')}` : ''}</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{s.total} {t('条')} · {s.done} {t('完成')}{ s.overdue ? ` · ${s.overdue} ${t('逾期')}` : ''}</span>
           </div>
           <div style={{ height: 18, background: '#f0f1f5', borderRadius: 9, overflow: 'hidden', position: 'relative' }}>
             <div style={{ width: `${(s.total / max) * 100}%`, height: '100%', background: '#4f6ef7', borderRadius: 9,
@@ -107,11 +107,11 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
           <div style={{ marginTop: 4, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {s.ids.slice(0, 8).map((id) => (
               <span key={id} onClick={() => onOpenItem?.(id)}
-                style={{ fontSize: 11, background: '#eef1fe', color: '#4f6ef7', borderRadius: 8, padding: '1px 8px', cursor: 'pointer' }}>
+                style={{ fontSize: 11, background: 'var(--primary-soft)', color: '#4f6ef7', borderRadius: 8, padding: '1px 8px', cursor: 'pointer' }}>
                 {items[id]?.name?.slice(0, 12) ?? id.slice(0, 6)}
               </span>
             ))}
-            {s.ids.length > 8 && <span style={{ fontSize: 11, color: '#a0a4b1' }}>+{s.ids.length - 8}</span>}
+            {s.ids.length > 8 && <span style={{ fontSize: 11, color: 'var(--text-faint)' }}>+{s.ids.length - 8}</span>}
           </div>
           {dateCol && (
             <div data-workload-heat={s.name} style={{ marginTop: 6, display: 'flex', gap: 3, alignItems: 'flex-end' }}>
@@ -150,7 +150,7 @@ export function WorkloadView({ onOpenItem }: { onOpenItem?: (itemId: string) => 
             </div>
             {list.map((x) => (
               <div key={x.id} onClick={() => onOpenItem?.(x.id)}
-                style={{ fontSize: 12, padding: '5px 10px', background: '#fff', borderRadius: 7, marginBottom: 5, cursor: 'pointer' }}>
+                style={{ fontSize: 12, padding: '5px 10px', background: 'var(--bg-surface)', borderRadius: 7, marginBottom: 5, cursor: 'pointer' }}>
                 {x.name}
               </div>
             ))}
