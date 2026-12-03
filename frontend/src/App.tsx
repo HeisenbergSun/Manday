@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useToast } from './store';
 import { BoardTable } from './components/BoardTable';
 import { Kanban } from './components/Kanban';
@@ -118,6 +118,8 @@ export function App() {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [activeBoard, setActiveBoard] = useState<{ id: string; name: string } | null>(null);
   const [allBoards, setAllBoards] = useState<any[]>([]);
+  const allBoardsRef = useRef<any[]>([]);
+  useEffect(() => { allBoardsRef.current = allBoards; }, [allBoards]);
   const [workspaceDashboard, setWorkspaceDashboard] = useState(false);
   const [activeDashboardId, setActiveDashboardId] = useState<string | null>(null);
   const [newBoardOpen, setNewBoardOpen] = useState(false);
@@ -195,7 +197,9 @@ export function App() {
     const onOpenItem = (e: Event) => {
       const d = (e as CustomEvent).detail;
       if (!d?.itemId) return;
-      setActiveBoard({ id: d.boardId, name: d.boardName });
+      // 通知跳转可能只带 boardId，boardName 从 allBoards 兜底
+      const name = d.boardName ?? allBoardsRef.current.find((b: any) => b.id === d.boardId)?.name ?? '';
+      setActiveBoard({ id: d.boardId, name });
       setWorkspaceDashboard(false);
       setActiveDashboardId(null);
       setMobileNavOpen(false);

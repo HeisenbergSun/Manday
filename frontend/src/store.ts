@@ -21,6 +21,7 @@ interface ItemsState {
   applyPatch: (itemId: string, field: string, value: unknown, version: number) => void;
   bumpVersion: (itemId: string, version: number) => void;
   addItem: (item: Item) => void;
+  removeItem: (itemId: string) => void;
   patchItem: (itemId: string, patch: { name?: string; groupId?: string; version?: number }) => void;
 }
 
@@ -47,6 +48,11 @@ export const useItems = create<ItemsState>((set) => ({
     return it ? { items: { ...s.items, [itemId]: { ...it, version } } } : s;
   }),
   addItem: (item) => set((s) => ({ items: { ...s.items, [item.id]: item } })),
+  removeItem: (itemId) => set((s) => {
+    const items = { ...s.items };
+    delete items[itemId];
+    return { items };
+  }),
   patchItem: (itemId, patch) => set((s) => {
     const it = s.items[itemId];
     if (!it) return s;

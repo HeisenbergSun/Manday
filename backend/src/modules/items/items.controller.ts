@@ -80,10 +80,10 @@ export class ItemsController {
     try {
       return await this.items.updateCell(itemId, b.columnId, b.value, b.version, role, req.user.id);
     } catch (e: any) {
-      if (e?.message === 'FORBIDDEN_COLUMN') throw new ForbiddenException('该列仅负责人可编辑');
+      if (e?.message === 'FORBIDDEN_COLUMN') throw new ForbiddenException('FORBIDDEN_COLUMN');
       if (e?.message === 'FORBIDDEN') throw new ForbiddenException();
-      if (e?.message === 'FORMULA_READONLY') throw new BadRequestException('公式列为只读，不可手动填写');
-      if (e?.message === 'ATTACHMENT_MANAGED') throw new BadRequestException('附件列由上传/删除维护，不可直接填写');
+      if (e?.message === 'FORMULA_READONLY') throw new BadRequestException('FORMULA_READONLY');
+      if (e?.message === 'ATTACHMENT_MANAGED') throw new BadRequestException('ATTACHMENT_MANAGED');
       if (e?.message === 'CONFLICT') throw Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' });
       throw e;
     }
@@ -97,7 +97,7 @@ export class ItemsController {
     try {
       return await this.items.batchUpdate(b.changes, role, req.user.id);
     } catch (e: any) {
-      if (e?.message === 'FORBIDDEN_COLUMN') throw new ForbiddenException('包含无权编辑的列');
+      if (e?.message === 'FORBIDDEN_COLUMN') throw new ForbiddenException('FORBIDDEN_COLUMN');
       throw e;
     }
   }

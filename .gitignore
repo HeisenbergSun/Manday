@@ -17,3 +17,4 @@ frontend/probe.js
 .browsers/
 
 backend/uploads/
+backend/backup/

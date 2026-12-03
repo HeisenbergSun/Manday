@@ -125,7 +125,7 @@ export class BoardsService {
   /** 重命名 board（仅 owner） */
   async renameBoard(boardId: string, userId: string, name: string) {
     const role = await this.resolveRole(boardId, userId);
-    if (role !== 'owner') throw new ForbiddenException('仅看板负责人可重命名');
+    if (role !== 'owner') throw new ForbiddenException('OWNER_ONLY_RENAME');
     await this.pg.query(`UPDATE boards SET name=$1 WHERE id=$2`, [name.trim(), boardId]);
     return { ok: true };
   }
@@ -133,7 +133,7 @@ export class BoardsService {
   /** 复制整个 board：列 + 分组 + 条目（含子条目）+ 列值 */
   async duplicateBoard(boardId: string, userId: string) {
     const role = await this.resolveRole(boardId, userId);
-    if (!can(role, 'read')) throw new ForbiddenException('无权限复制此看板');
+    if (!can(role, 'read')) throw new ForbiddenException('NO_BOARD_READ');
     const src = (await this.pg.query(`SELECT * FROM boards WHERE id=$1 AND is_archived=false`, [boardId])).rows[0];
     if (!src) throw new Error('NOT_FOUND');
     const client = await this.pg.connect();
@@ -204,7 +204,7 @@ export class BoardsService {
   /** 删除 board（仅 owner，硬删，级联清条目/列/分组） */
   async deleteBoard(boardId: string, userId: string) {
     const role = await this.resolveRole(boardId, userId);
-    if (role !== 'owner') throw new ForbiddenException('仅看板负责人可删除');
+    if (role !== 'owner') throw new ForbiddenException('OWNER_ONLY');
     await this.pg.query(`DELETE FROM boards WHERE id=$1`, [boardId]);
     await this.pg.query(
       `INSERT INTO audit_logs (user_id, action, target, source) VALUES ($1,'board.delete',$2,'ui')`,
@@ -258,7 +258,7 @@ export class BoardsService {
   /** —— 列管理 ——（加列对 editor 及以上开放；删/改列仍仅 owner） */
   async addColumn(boardId: string, userId: string, dto: { name: string; type: string; settings?: any }) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!can(userRole, 'edit')) throw new ForbiddenException('无权限添加列');
+    if (!can(userRole, 'edit')) throw new ForbiddenException('NO_ADD_COLUMN');
     if (!['text', 'status', 'people', 'date', 'number', 'checkbox', 'dropdown', 'formula', 'mirror', 'dependency', 'attachment', 'rating', 'tags', 'longtext'].includes(dto.type)) throw new BadRequestException('BAD_TYPE');
     if (dto.type === 'formula' && !(typeof dto.settings?.formula === 'string' && dto.settings.formula.trim())) throw new BadRequestException('BAD_FORMULA');
     if (dto.type === 'formula') {
@@ -268,7 +268,7 @@ export class BoardsService {
     if (dto.type === 'mirror') {
       if (!dto.settings?.connectBoardId) throw new BadRequestException('BAD_MIRROR'); // 需指定连接的看板
       const srcRole = await this.resolveRole(String(dto.settings.connectBoardId), userId);
-      if (!can(srcRole, 'read')) throw new ForbiddenException('对被连接看板无查看权限');
+      if (!can(srcRole, 'read')) throw new ForbiddenException('NO_CONNECT_READ');
     }
     const settings = dto.settings ?? (dto.type === 'status'
       ? { labels: [{ label: '待办', color: '#8a90a3' }, { label: '进行中', color: '#579bfc' }, { label: '已完成', color: '#00c875' }], doneLabels: ['已完成'] }
@@ -289,7 +289,7 @@ export class BoardsService {
   /** 列拖拽换序：批量更新 board_columns.position（name 列不在列里，固定首列） */
   async reorderColumns(boardId: string, userId: string, order: string[]) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可调整列顺序');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     for (let i = 0; i < order.length; i++) {
       await this.pg.query(`UPDATE board_columns SET position=$1 WHERE id=$2 AND board_id=$3`, [i * 1000, order[i], boardId]);
     }
@@ -298,14 +298,14 @@ export class BoardsService {
 
   async renameColumn(boardId: string, colId: string, userId: string, dto: { name?: string; type?: string; settings?: any }) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可修改列设置');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     // P1-2 列权限互斥：限制查看与限制编辑不能同时生效（否则没人能编辑）
     if (dto.settings) {
       const s = { ...dto.settings };
       if (s.editable === 'owner') { s.editPermission = 'owner'; delete s.editable; } // 旧字段归一化
       const editLocked = s.editPermission === 'owner';
       const viewLocked = s.viewPermission === 'owner';
-      if (editLocked && viewLocked) throw new ForbiddenException('限制查看与限制编辑互斥，请二选一');
+      if (editLocked && viewLocked) throw new ForbiddenException('EDIT_VIEW_EXCLUSIVE');
       dto = { ...dto, settings: s };
     }
     // 列类型变更校验
@@ -327,7 +327,7 @@ export class BoardsService {
 
   async duplicateColumn(boardId: string, colId: string, userId: string) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可复制列');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     const col = (await this.pg.query(`SELECT * FROM board_columns WHERE id = $1 AND board_id = $2`, [colId, boardId])).rows[0];
     if (!col) throw new Error('NOT_FOUND');
     const maxPos = (await this.pg.query(`SELECT COALESCE(MAX(position), 0) AS m FROM board_columns WHERE board_id = $1`, [boardId])).rows[0].m;
@@ -346,7 +346,7 @@ export class BoardsService {
 
   async deleteColumn(boardId: string, colId: string, userId: string) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可删除列');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     await this.pg.query(`DELETE FROM item_values WHERE column_id = $1`, [colId]);
     await this.pg.query(`DELETE FROM board_columns WHERE id = $1 AND board_id = $2`, [colId, boardId]);
     await this.pg.query(`INSERT INTO audit_logs (user_id, action, target, source) VALUES ($1,'column.delete',$2,'ui')`, [userId, colId]);
@@ -356,7 +356,7 @@ export class BoardsService {
   /** —— 分组管理 ——（P1-1：结构操作仅 owner） */
   async addGroup(boardId: string, userId: string, dto: { name: string }) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可添加分组');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     const pos = (await this.pg.query(`SELECT COALESCE(MAX(position),0)+1 AS p FROM board_groups WHERE board_id = $1`, [boardId])).rows[0].p;
     const { rows } = await this.pg.query(
       `INSERT INTO board_groups (board_id, name, position) VALUES ($1,$2,$3) RETURNING *`,
@@ -366,7 +366,7 @@ export class BoardsService {
 
   async renameGroup(boardId: string, gid: string, userId: string, dto: { name?: string; color?: string }) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可修改分组');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     const { rows } = await this.pg.query(
       `UPDATE board_groups SET name = COALESCE($3, name), color = COALESCE($4, color)
        WHERE id = $2 AND board_id = $1 RETURNING *`,
@@ -377,7 +377,7 @@ export class BoardsService {
 
   async deleteGroup(boardId: string, gid: string, userId: string) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可删除分组');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     await this.pg.query(`UPDATE items SET group_id = NULL WHERE group_id = $1`, [gid]);
     await this.pg.query(`DELETE FROM board_groups WHERE id = $1 AND board_id = $2`, [gid, boardId]);
     return { deleted: true };
@@ -385,7 +385,7 @@ export class BoardsService {
 
   async duplicateGroup(boardId: string, gid: string, userId: string) {
     const userRole = await this.resolveRole(boardId, userId);
-    if (!canEditStructure(userRole)) throw new ForbiddenException('仅看板负责人可复制分组');
+    if (!canEditStructure(userRole)) throw new ForbiddenException('OWNER_ONLY');
     const grp = (await this.pg.query(`SELECT * FROM board_groups WHERE id = $1 AND board_id = $2`, [gid, boardId])).rows[0];
     if (!grp) throw new Error('NOT_FOUND');
     const pos = (await this.pg.query(`SELECT COALESCE(MAX(position),0)+1 AS p FROM board_groups WHERE board_id = $1`, [boardId])).rows[0].p;
@@ -467,10 +467,10 @@ export class BoardsService {
   /** ===== 视图（P1-3）===== */
   private async requireRole(boardId: string, userId: string, need: 'read' | 'edit' | 'owner') {
     const role = await this.resolveRole(boardId, userId);
-    if (!role) throw new ForbiddenException('无权访问该看板');
-    if (need === 'read' && !can(role, 'read')) throw new ForbiddenException('无权访问该看板');
-    if (need === 'edit' && !can(role, 'edit')) throw new ForbiddenException('仅编辑者及以上可操作视图');
-    if (need === 'owner' && role !== 'owner') throw new ForbiddenException('仅看板负责人可操作');
+    if (!role) throw new ForbiddenException('NO_BOARD_ACCESS');
+    if (need === 'read' && !can(role, 'read')) throw new ForbiddenException('NO_BOARD_ACCESS');
+    if (need === 'edit' && !can(role, 'edit')) throw new ForbiddenException('EDITOR_OR_ABOVE');
+    if (need === 'owner' && role !== 'owner') throw new ForbiddenException('OWNER_ONLY');
     return role;
   }
 
@@ -492,7 +492,7 @@ export class BoardsService {
         [boardId, dto.name, dto.viewType ?? 'table', JSON.stringify(dto.config ?? {}), userId]);
       return rows[0];
     } catch (e: any) {
-      if (String(e?.code) === '23505') throw new ForbiddenException('同名视图已存在');
+      if (String(e?.code) === '23505') throw new ForbiddenException('VIEW_NAME_EXISTS');
       throw e;
     }
   }
@@ -500,7 +500,7 @@ export class BoardsService {
   async updateView(boardId: string, viewId: string, userId: string, dto: { name?: string; viewType?: string; config?: any }) {
     await this.requireRole(boardId, userId, 'edit');
     const { rows } = await this.pg.query(`SELECT * FROM board_views WHERE id = $1 AND board_id = $2`, [viewId, boardId]);
-    if (!rows.length) throw new ForbiddenException('视图不存在');
+    if (!rows.length) throw new ForbiddenException('VIEW_NOT_FOUND');
     if (rows[0].locked) await this.requireRole(boardId, userId, 'owner'); // 锁定视图仅 owner 可改
     const cur = rows[0];
     const { rows: out } = await this.pg.query(
@@ -513,7 +513,7 @@ export class BoardsService {
   async deleteView(boardId: string, viewId: string, userId: string) {
     await this.requireRole(boardId, userId, 'edit');
     const { rows } = await this.pg.query(`SELECT locked FROM board_views WHERE id = $1 AND board_id = $2`, [viewId, boardId]);
-    if (!rows.length) throw new ForbiddenException('视图不存在');
+    if (!rows.length) throw new ForbiddenException('VIEW_NOT_FOUND');
     if (rows[0].locked) await this.requireRole(boardId, userId, 'owner');
     await this.pg.query(`DELETE FROM board_views WHERE id = $1`, [viewId]);
     return { deleted: true };
@@ -524,7 +524,7 @@ export class BoardsService {
     const { rows } = await this.pg.query(
       `UPDATE board_views SET locked = $3, locked_by = $4 WHERE id = $1 AND board_id = $2 RETURNING *`,
       [viewId, boardId, locked, locked ? userId : null]);
-    if (!rows.length) throw new ForbiddenException('视图不存在');
+    if (!rows.length) throw new ForbiddenException('VIEW_NOT_FOUND');
     return rows[0];
   }
 
@@ -571,7 +571,7 @@ export class BoardsService {
   /** 归档 board（仅 owner） */
   async archiveBoard(boardId: string, userId: string) {
     const role = await this.resolveRole(boardId, userId);
-    if (role !== 'owner') throw new ForbiddenException('仅看板负责人可归档');
+    if (role !== 'owner') throw new ForbiddenException('OWNER_ONLY_ARCHIVE');
     await this.pg.query(`UPDATE boards SET is_archived = true WHERE id = $1`, [boardId]);
     return { ok: true };
   }
@@ -579,7 +579,7 @@ export class BoardsService {
   /** 取消归档 board（仅 owner） */
   async unarchiveBoard(boardId: string, userId: string) {
     const role = await this.resolveRole(boardId, userId);
-    if (role !== 'owner') throw new ForbiddenException('仅看板负责人可取消归档');
+    if (role !== 'owner') throw new ForbiddenException('OWNER_ONLY_ARCHIVE');
     await this.pg.query(`UPDATE boards SET is_archived = false WHERE id = $1`, [boardId]);
     return { ok: true };
   }

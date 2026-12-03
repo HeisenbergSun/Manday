@@ -87,11 +87,11 @@ async function resolveNotifyTargets(pg: Pool, userIds: string[], boardId: string
   return [...out].filter(Boolean);
 }
 
-async function writeNotifications(pg: Pool, userIds: string[], itemId: string, ruleId: string) {
+async function writeNotifications(pg: Pool, userIds: string[], itemId: string, ruleId: string, boardId: string) {
   for (const uid of userIds) {
     await pg.query(
       `INSERT INTO notifications (user_id, type, payload) VALUES ($1, 'automation', $2::jsonb)`,
-      [uid, JSON.stringify({ itemId, reason: 'automation', ruleId })],
+      [uid, JSON.stringify({ itemId, boardId, reason: 'automation', ruleId })],
     );
   }
 }
@@ -110,7 +110,7 @@ export async function runRules(
     switch (a.type) {
       case 'notify': {
         const targets = await resolveNotifyTargets(pg, a.userIds ?? ['@assignee'], boardId, itemId, event);
-        await writeNotifications(pg, targets, itemId, rule.id);
+        await writeNotifications(pg, targets, itemId, rule.id, boardId);
         break;
       }
       case 'move_group':

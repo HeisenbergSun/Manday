@@ -104,7 +104,7 @@ export class AuthController {
   @Post('dev-login')
   async devLogin() {
     if (this.cfg.get('DEV_LOGIN') !== 'true') {
-      throw new UnauthorizedException('DEV_LOGIN 未开启');
+      throw new UnauthorizedException('DEV_LOGIN_DISABLED');
     }
     // 复用首登建户逻辑：邮箱固定 dev@internal
     return this.auth.login('dev-code');

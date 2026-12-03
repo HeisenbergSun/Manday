@@ -26,7 +26,9 @@ export function joinBoard(boardId: string) {
       case 'item.create':
         if (p.item) store.addItem({ ...p.item, values: p.item.values ?? {} });
         break;
-      // item.delete 增量处理后续补
+      case 'item.delete':
+        store.removeItem(p.itemId);
+        break;
     }
   });
 

@@ -270,6 +270,10 @@ export class ItemsService {
 
   async softDelete(itemIds: string[], userRole: BoardRole | null, userId: string) {
     if (!can(userRole, 'delete')) throw new Error('FORBIDDEN');
+    // 查 board_id（批量删除通常同 Board），供 WS 广播 item.delete 到对应房间
+    const { rows: br } = await this.pg.query(
+      `SELECT DISTINCT board_id FROM items WHERE id = ANY($1::uuid[])`, [itemIds]);
+    const boardId = br[0]?.board_id;
     await this.pg.query(
       `UPDATE items SET deleted_at = now()
        WHERE id = ANY($1::uuid[]) AND deleted_at IS NULL`,
@@ -280,6 +284,11 @@ export class ItemsService {
        VALUES ($1, 'item.soft_delete', $2, 'ui')`,
       [userId, `items:${itemIds.length}`],
     );
+    if (boardId) {
+      for (const id of itemIds) {
+        this.ws.broadcastItemChange(boardId, { type: 'item.delete', itemId: id, userId });
+      }
+    }
     return { moved: itemIds.length };
   }
 

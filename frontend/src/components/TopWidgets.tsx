@@ -10,6 +10,7 @@ export function NotificationBell() {
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<any[]>([]);
+  const [centerOpen, setCenterOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const t = useT();
 
@@ -37,9 +38,21 @@ export function NotificationBell() {
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
+  // 点击通知项：跳转到对应条目（payload 含 itemId + boardId）
+  const openItem = (n: any) => {
+    const p = n.payload ?? {};
+    if (!p.itemId) return;
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent('manday:open-item', { detail: { boardId: p.boardId, itemId: p.itemId } }));
+  };
+
   return (
     <div ref={rootRef} style={{ position: 'relative' }}>
-      <button data-bell onClick={() => setOpen(!open)} style={{
+      <button data-bell onClick={() => {
+        const next = !open;
+        setOpen(next);
+        if (next && count > 0) { api.markRead().then(() => setCount(0)).catch(() => {}); }
+      }} style={{
         position: 'relative', background: 'none', border: 'none', cursor: 'pointer', padding: 5, display: 'inline-flex', alignItems: 'center' }}>
         <Icon name="bell" size={19} color="#5a6072" />
         {count > 0 && <span data-bell-dot style={{
@@ -64,7 +77,8 @@ export function NotificationBell() {
               <div key={key}>
                 <div style={{ padding: '7px 14px 3px', fontSize: 11, fontWeight: 700, color: '#a0a4b1' }}>{title}</div>
                 {list.map((n: any) => (
-                  <div key={n.id} style={{ padding: '8px 14px', fontSize: 12, borderBottom: '1px solid #f0f2f7' }}>
+                  <div key={n.id} onClick={() => openItem(n)} data-notif-item={n.type}
+                    style={{ padding: '8px 14px', fontSize: 12, borderBottom: '1px solid #f0f2f7', cursor: 'pointer' }}>
                     <b>{({ mention: t('@提及'), assign: t('指派给我'), due: t('即将到期'), automation: t('自动化'), daily_digest: t('每日摘要') } as Record<string, string>)[n.type] ?? n.type}</b>
                     <span style={{ color: '#7a7f8c', marginLeft: 6 }}>{new Date(n.created_at).toLocaleDateString('zh-CN')}</span>
                   </div>
@@ -72,8 +86,52 @@ export function NotificationBell() {
               </div>
             );
           })}
+          <div onClick={() => { setOpen(false); setCenterOpen(true); }} data-notif-view-all
+            style={{ padding: '10px 14px', textAlign: 'center', fontSize: 12, color: '#4f6ef7', cursor: 'pointer', borderTop: '1px solid #f0f2f7', fontWeight: 600 }}>
+            {t('查看全部')}
+          </div>
         </div>
       )}
+      <NotificationCenter open={centerOpen} onClose={() => setCenterOpen(false)} />
+    </div>
+  );
+}
+
+/** 通知中心：全部通知（含已读），点击跳转对应条目 */
+export function NotificationCenter({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [items, setItems] = useState<any[]>([]);
+  const t = useT();
+  useEffect(() => {
+    if (!open) return;
+    api.listNotifications().then((r: any) => setItems(Array.isArray(r?.items) ? r.items : [])).catch(() => {});
+  }, [open]);
+  const openItem = (n: any) => {
+    const p = n.payload ?? {};
+    if (!p.itemId) return;
+    onClose();
+    window.dispatchEvent(new CustomEvent('manday:open-item', { detail: { boardId: p.boardId, itemId: p.itemId } }));
+  };
+  if (!open) return null;
+  const TYPE_LABEL: Record<string, string> = { mention: t('@提及'), assign: t('指派给我'), due: t('即将到期'), automation: t('自动化'), daily_digest: t('每日摘要') };
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', zIndex: 110, display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
+      <div onClick={(e) => e.stopPropagation()} data-notif-center style={{ width: 560, background: '#fff', borderRadius: 12, boxShadow: '0 16px 48px rgba(0,0,0,.2)', display: 'flex', flexDirection: 'column', maxHeight: '72vh' }}>
+        <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid #e6e8ef' }}>
+          <b style={{ fontSize: 15 }}>{t('通知中心')}</b>
+          <button onClick={onClose} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', color: '#7a7f8c', fontSize: 18, lineHeight: 1 }}>✕</button>
+        </div>
+        <div style={{ overflowY: 'auto', flex: 1 }}>
+          {items.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: '#a0a4b1', fontSize: 13 }}>{t('暂无通知')}</div>}
+          {items.map((n: any) => (
+            <div key={n.id} onClick={() => openItem(n)} data-notif-center-item={n.type}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', borderBottom: '1px solid #f0f2f7', cursor: 'pointer', background: n.read_at ? 'transparent' : '#f7f9ff' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: n.read_at ? 'transparent' : '#4f6ef7', flexShrink: 0 }} />
+              <b style={{ fontSize: 13 }}>{TYPE_LABEL[n.type] ?? n.type}</b>
+              <span style={{ color: '#7a7f8c', fontSize: 12, marginLeft: 'auto' }}>{new Date(n.created_at).toLocaleString('zh-CN')}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

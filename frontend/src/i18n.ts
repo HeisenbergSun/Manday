@@ -372,3 +372,44 @@ extendDict({
   '（写操作需要你确认）': '(write requires your confirmation)', '（点击任意处关闭）': '(click anywhere to close)',
   '＋ 添加图表': '+ Add chart', '＋ 添加条件': '+ Add filter',
 });
+
+/** 后端错误码 → 中英文（后端 throw 英文错误码，前端按当前语言翻译） */
+const errDict: Record<string, { zh: string; en: string }> = {
+  'OWNER_ONLY': { zh: '仅看板负责人可操作', en: 'Owner only' },
+  'OWNER_ONLY_RENAME': { zh: '仅看板负责人可重命名', en: 'Only the owner can rename' },
+  'OWNER_ONLY_ARCHIVE': { zh: '仅看板负责人可归档', en: 'Only the owner can archive' },
+  'EDITOR_OR_ABOVE': { zh: '仅编辑者及以上可操作视图', en: 'Editor or above required' },
+  'NO_BOARD_ACCESS': { zh: '无权访问该看板', en: 'No access to this board' },
+  'NO_BOARD_READ': { zh: '无权限复制此看板', en: 'No permission to duplicate this board' },
+  'NO_ADD_COLUMN': { zh: '无权限添加列', en: 'No permission to add column' },
+  'FORBIDDEN_COLUMN': { zh: '该列仅负责人可编辑', en: 'This column is owner-only' },
+  'FORMULA_READONLY': { zh: '公式列为只读，不可手动填写', en: 'Formula column is read-only' },
+  'ATTACHMENT_MANAGED': { zh: '附件列由上传/删除维护，不可直接填写', en: 'Attachment column is managed by upload' },
+  'VIEW_NOT_FOUND': { zh: '视图不存在', en: 'View not found' },
+  'VIEW_NAME_EXISTS': { zh: '同名视图已存在', en: 'A view with this name already exists' },
+  'EDIT_VIEW_EXCLUSIVE': { zh: '限制查看与限制编辑互斥，请二选一', en: 'Restrict view and edit are exclusive' },
+  'NO_CONNECT_READ': { zh: '对被连接看板无查看权限', en: 'No view access to the connected board' },
+  'ITEM_NOT_FOUND': { zh: '条目不存在', en: 'Item not found' },
+  'ATTACHMENT_NOT_FOUND': { zh: '附件不存在', en: 'Attachment not found' },
+  'FILE_MISSING': { zh: '文件已丢失', en: 'File is missing' },
+  'FILE_REQUIRED': { zh: '缺少文件', en: 'File is required' },
+  'FILE_TOO_LARGE': { zh: '文件超过 20MB 限制', en: 'File exceeds 20MB limit' },
+  'NO_UPLOAD_PERMISSION': { zh: '无上传权限', en: 'No upload permission' },
+  'NO_DOWNLOAD_PERMISSION': { zh: '无下载权限', en: 'No download permission' },
+  'OWNER_OR_UPLOADER_ONLY': { zh: '仅上传者或负责人可删除', en: 'Only uploader or owner can delete' },
+  'ATTACHMENT_COLUMN_REQUIRED': { zh: 'columnId 必须指向附件列', en: 'columnId must point to an attachment column' },
+  'DEV_LOGIN_DISABLED': { zh: '开发登录未开启', en: 'Dev login is disabled' },
+  'INVALID_CONFIRM': { zh: '无效或已过期的确认请求，请重新发起', en: 'Invalid or expired confirmation, please retry' },
+  'NOT_ALLOWED_CONFIRM': { zh: '无权确认该操作', en: 'Not allowed to confirm this action' },
+  'CONFIRM_EXPIRED': { zh: '确认请求已过期（超过 10 分钟），请重新发起', en: 'Confirmation expired (over 10 min), please retry' },
+  'LOST_EDIT_PERMISSION': { zh: '你已失去对该看板的编辑权限', en: 'You lost edit access to this board' },
+};
+
+/** 翻译后端错误码/消息：命中字典返回对应语言，否则原样返回 */
+export function errText(code: string): string {
+  const e = errDict[code];
+  if (!e) return code;
+  return useI18n.getState().lang === 'zh' ? e.zh : e.en;
+}
+
+extendDict({ '查看全部': 'View all', '通知中心': 'Notifications', '暂无通知': 'No notifications' });

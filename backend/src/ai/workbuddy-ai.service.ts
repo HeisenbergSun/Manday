@@ -314,15 +314,15 @@ export class WorkBuddyAIService {
    */
   async confirmTool(toolCallId: string, userId: string) {
     const rec = this.pending.get(toolCallId);
-    if (!rec) throw new ForbiddenException('无效或已过期的确认请求，请重新发起');
-    if (rec.userId !== userId) throw new ForbiddenException('无权确认该操作');
+    if (!rec) throw new ForbiddenException('INVALID_CONFIRM');
+    if (rec.userId !== userId) throw new ForbiddenException('NOT_ALLOWED_CONFIRM');
     if (Date.now() - rec.createdAt > this.PENDING_TTL_MS) {
       this.pending.delete(toolCallId);
-      throw new ForbiddenException('确认请求已过期（超过 10 分钟），请重新发起');
+      throw new ForbiddenException('CONFIRM_EXPIRED');
     }
     this.pending.delete(toolCallId); // 一次性消费
     const role = await this.boards.resolveRole(rec.boardId, userId);
-    if (!can(role, 'edit')) throw new ForbiddenException('你已失去对该看板的编辑权限');
+    if (!can(role, 'edit')) throw new ForbiddenException('LOST_EDIT_PERMISSION');
 
     if (rec.tool === 'update_fields') {
       const res = await this.items.batchUpdate(rec.payload.changes, role, userId, 'ai');

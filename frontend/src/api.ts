@@ -1,7 +1,7 @@
 /**
  * API 客户端 — 统一封装鉴权与 409 冲突处理
  */
-import { t } from './i18n';
+import { t, errText } from './i18n';
 const BASE = '/api';
 const TOKEN_KEY = 'manday_token';
 
@@ -29,7 +29,16 @@ async function request(path: string, init?: RequestInit) {
     // LWW 冲突：该行已被他人修改，提示刷新（不静默覆盖）
     throw Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' });
   }
-  if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    // 后端返回错误码（英文），这里统一翻译成当前语言，避免英文界面下中英混杂
+    const body = await res.text();
+    let msg = body;
+    try {
+      const j = JSON.parse(body);
+      msg = Array.isArray(j.message) ? j.message[0] : (j.message ?? body);
+    } catch { /* 非 JSON，原样 */ }
+    throw Object.assign(new Error(errText(msg)), { code: msg });
+  }
   return res.json();
 }
 
@@ -210,6 +219,8 @@ export const api = {
 
   // ---- 通知 / 搜索 ----
   unread: () => request('/notifications/unread'),
+  listNotifications: () => request('/notifications'),
+  markRead: (ids?: string[]) => request('/notifications/read', { method: 'POST', body: JSON.stringify({ ids }) }),
   search: (q: string) => request(`/search?q=${encodeURIComponent(q)}`),
 
   // ---- 模板中心 ----

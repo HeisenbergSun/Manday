@@ -36,6 +36,17 @@ export class NotificationService {
     return { count: rows.length, items: rows };
   }
 
+  /** 全部通知（含已读，通知中心页） */
+  async list(userId: string) {
+    const { rows } = await this.pg.query(
+      `SELECT id, type, payload, created_at, read_at FROM notifications
+       WHERE user_id = $1 ORDER BY created_at DESC LIMIT 200`,
+      [userId],
+    );
+    const unreadCount = rows.filter((r: any) => !r.read_at).length;
+    return { count: unreadCount, items: rows };
+  }
+
   markRead(userId: string, ids?: string[]) {
     return this.pg.query(
       `UPDATE notifications SET read_at = now()
@@ -66,6 +77,7 @@ export class NotificationService {
 export class NotificationController {
   constructor(private svc: NotificationService) {}
   @Get('unread') unread(@Req() req) { return this.svc.unread(req.user.id); }
+  @Get() list(@Req() req) { return this.svc.list(req.user.id); }
   @Post('read') read(@Req() req, @Body() b: { ids?: string[] }) { return this.svc.markRead(req.user.id, b.ids); }
 }
 

@@ -65,14 +65,14 @@ export class AttachmentsController {
   @UseInterceptors(FileInterceptor('file', { storage: multer.memoryStorage(), defParamCharset: 'utf8' } as any))
   async upload(@Req() req: any, @Param('itemId') itemId: string, @UploadedFile() file: any) {
     const it = (await this.pg.query(`SELECT board_id FROM items WHERE id = $1 AND deleted_at IS NULL`, [itemId])).rows[0];
-    if (!it) throw new NotFoundException('条目不存在');
+    if (!it) throw new NotFoundException('ITEM_NOT_FOUND');
     const boardId: string = it.board_id;
     const role = await this.resolveBoardRole(boardId, req.user.id);
-    if (!role || role === 'viewer' || role === 'commenter') throw new ForbiddenException('无上传权限');
-    if (!file) throw new BadRequestException('缺少文件');
-    if (file.size > MAX_SIZE) throw new BadRequestException('文件超过 20MB 限制');
+    if (!role || role === 'viewer' || role === 'commenter') throw new ForbiddenException('NO_UPLOAD_PERMISSION');
+    if (!file) throw new BadRequestException('FILE_REQUIRED');
+    if (file.size > MAX_SIZE) throw new BadRequestException('FILE_TOO_LARGE');
     const col = (await this.pg.query(`SELECT id FROM board_columns WHERE id = $1 AND type = 'attachment'`, [req.body?.columnId])).rows[0];
-    if (!col) throw new BadRequestException('columnId 必须指向 attachment 列');
+    if (!col) throw new BadRequestException('ATTACHMENT_COLUMN_REQUIRED');
 
     const storedName = crypto.randomUUID() + path.extname(file.originalname).slice(0, 20);
     fs.writeFileSync(path.join(UPLOADS_DIR, storedName), file.buffer);
@@ -98,12 +98,12 @@ export class AttachmentsController {
   @Get('attachments/:id/file')
   async download(@Req() req: any, @Param('id') id: string, @Res() res: any) {
     const { rows } = await this.pg.query(`SELECT * FROM item_attachments WHERE id = $1`, [id]);
-    if (!rows.length) throw new NotFoundException('附件不存在');
+    if (!rows.length) throw new NotFoundException('ATTACHMENT_NOT_FOUND');
     const a = rows[0];
     const role = await this.resolveBoardRole(a.board_id, req.user.id);
-    if (!role) throw new ForbiddenException('无下载权限');
+    if (!role) throw new ForbiddenException('NO_DOWNLOAD_PERMISSION');
     const fp = path.join(UPLOADS_DIR, a.stored_name);
-    if (!fs.existsSync(fp)) throw new NotFoundException('文件已丢失');
+    if (!fs.existsSync(fp)) throw new NotFoundException('FILE_MISSING');
     res.setHeader('Content-Type', a.mime_type || 'application/octet-stream');
     res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(a.file_name)}`);
     return res.send(fs.readFileSync(fp));
@@ -112,10 +112,10 @@ export class AttachmentsController {
   @Delete('attachments/:id')
   async remove(@Req() req: any, @Param('id') id: string) {
     const { rows } = await this.pg.query(`SELECT * FROM item_attachments WHERE id = $1`, [id]);
-    if (!rows.length) throw new NotFoundException('附件不存在');
+    if (!rows.length) throw new NotFoundException('ATTACHMENT_NOT_FOUND');
     const a = rows[0];
     const role = await this.resolveBoardRole(a.board_id, req.user.id);
-    if (!role || (role !== 'owner' && role !== 'admin' && a.created_by !== req.user.id)) throw new ForbiddenException('仅上传者或负责人可删除');
+    if (!role || (role !== 'owner' && role !== 'admin' && a.created_by !== req.user.id)) throw new ForbiddenException('OWNER_OR_UPLOADER_ONLY');
     fs.unlinkSync(path.join(UPLOADS_DIR, a.stored_name));
     await this.pg.query(`DELETE FROM item_attachments WHERE id = $1`, [id]);
     const list = await this.syncCellValue(a.item_id, a.column_id, a.board_id);

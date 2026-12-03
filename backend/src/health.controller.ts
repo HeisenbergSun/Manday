@@ -13,10 +13,11 @@ export class HealthController {
   @Get('health')
   async health() {
     try {
+      const start = Date.now();
       await this.pg.query('SELECT 1');
-      return { status: 'ok', db: 'up', ts: Date.now() };
+      return { status: 'ok', db: 'up', dbLatencyMs: Date.now() - start, version: 'v0.1.0', ts: Date.now() };
     } catch {
-      return { status: 'degraded', db: 'down', ts: Date.now() };
+      return { status: 'degraded', db: 'down', version: 'v0.1.0', ts: Date.now() };
     }
   }
 }
