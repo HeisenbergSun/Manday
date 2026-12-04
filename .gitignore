@@ -18,3 +18,7 @@ frontend/probe.js
 
 backend/uploads/
 backend/backup/
+backend/release/
+backend/manday-data/
+backend/manday-data-test/
+backend/*.log

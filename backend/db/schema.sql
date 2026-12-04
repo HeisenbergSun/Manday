@@ -1,12 +1,12 @@
 -- Manday 核心数据模型 (PostgreSQL 14+)
 -- 对应方案 v3.0：模块化单体 + JSONB 动态列
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";   -- 全局标题模糊搜索
+-- 注：单机版(PGlite)不支持 uuid-ossp / pg_trgm 扩展
+--     主键 UUID 改用 gen_random_uuid()（PG13+ 内置），全局搜索改用 ILIKE 子串匹配
 
 -- ========== 组织架构 ==========
 CREATE TABLE departments (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   parent_id   UUID REFERENCES departments(id),
   name        TEXT NOT NULL,
   path        TEXT NOT NULL,             -- ltree 风格路径 '/公司/技术部/前端组'
@@ -14,7 +14,7 @@ CREATE TABLE departments (
 );
 
 CREATE TABLE users (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   employee_no   TEXT UNIQUE,
   name          TEXT NOT NULL,
   email         TEXT UNIQUE NOT NULL,    -- WorkBuddy/SSO 身份匹配键
@@ -32,7 +32,7 @@ CREATE TABLE user_departments (
 
 -- ========== Board 结构 ==========
 CREATE TABLE boards (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   department_id UUID REFERENCES departments(id),  -- 归属部门
   name        TEXT NOT NULL,
   description TEXT,
@@ -43,7 +43,7 @@ CREATE TABLE boards (
 );
 
 CREATE TABLE board_groups (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id   UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   name       TEXT NOT NULL,
   color      TEXT DEFAULT '#579bfc',
@@ -52,7 +52,7 @@ CREATE TABLE board_groups (
 );
 
 CREATE TABLE board_columns (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id   UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   type       TEXT NOT NULL,   -- text/number/status/people/date/dropdown/checkbox/link/connect...
   name       TEXT NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE board_columns (
 );
 
 CREATE TABLE items (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id    UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   group_id    UUID REFERENCES board_groups(id),
   parent_item_id UUID REFERENCES items(id),      -- 子任务
@@ -82,13 +82,12 @@ CREATE TABLE item_values (
   PRIMARY KEY (item_id, column_id)
 );
 CREATE INDEX idx_item_values_board ON item_values(board_id);
-CREATE INDEX idx_items_name_trgm ON items USING gin (name gin_trgm_ops);  -- 全局搜索
 -- GIN 索引按筛选场景按需建，例如：
 -- CREATE INDEX idx_iv_status ON item_values USING gin (value jsonb_path_ops) WHERE board_columns.type='status';
 
 -- ========== 权限（P1 扩展列级/行级）==========
 CREATE TABLE board_permissions (
-  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id     UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   subject_type TEXT NOT NULL,   -- user / department / group
   subject_id   UUID NOT NULL,
@@ -98,7 +97,7 @@ CREATE TABLE board_permissions (
 
 -- ========== 协作与审计 ==========
 CREATE TABLE updates (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id    UUID NOT NULL REFERENCES items(id) ON DELETE CASCADE,
   user_id    UUID NOT NULL REFERENCES users(id),
   body       TEXT NOT NULL,
@@ -106,7 +105,7 @@ CREATE TABLE updates (
 );
 
 CREATE TABLE notifications (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    UUID NOT NULL REFERENCES users(id),
   type       TEXT NOT NULL,        -- mention / assign / due / automation
   payload    JSONB NOT NULL,
@@ -127,7 +126,7 @@ CREATE TABLE audit_logs (
 );
 
 CREATE TABLE attachments (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id    UUID REFERENCES items(id) ON DELETE CASCADE,
   update_id  UUID REFERENCES updates(id) ON DELETE CASCADE,
   file_key   TEXT NOT NULL,        -- MinIO 对象键（随机化文件名）
@@ -139,7 +138,7 @@ CREATE TABLE attachments (
 
 -- ========== 自动化与 AI ==========
 CREATE TABLE automations (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id   UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   trigger    JSONB NOT NULL,   -- {type:'status_changed', to:'Done'}
   condition  JSONB,
@@ -150,7 +149,7 @@ CREATE TABLE automations (
 );
 
 CREATE TABLE ai_conversations (
-  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    UUID NOT NULL REFERENCES users(id),
   board_id   UUID REFERENCES boards(id),   -- 当前上下文 Board
   title      TEXT,
@@ -158,7 +157,7 @@ CREATE TABLE ai_conversations (
 );
 
 CREATE TABLE ai_messages (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   conversation_id UUID NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
   role            TEXT NOT NULL,   -- user / assistant / tool
   content         JSONB NOT NULL,
@@ -167,7 +166,7 @@ CREATE TABLE ai_messages (
 );
 
 CREATE TABLE dashboards (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   department_id UUID REFERENCES departments(id),
   name          TEXT NOT NULL,
   created_by    UUID REFERENCES users(id),
@@ -175,7 +174,7 @@ CREATE TABLE dashboards (
 );
 
 CREATE TABLE widgets (
-  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   dashboard_id UUID NOT NULL REFERENCES dashboards(id) ON DELETE CASCADE,
   type         TEXT NOT NULL,   -- battery / number / chart
   config       JSONB NOT NULL,  -- {boardIds:[...], metric:'count', groupBy:'status'}
@@ -184,7 +183,7 @@ CREATE TABLE widgets (
 
 -- ========== 视图与用户偏好（P1-3/P1-4） ==========
 CREATE TABLE board_views (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id    UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   name        TEXT NOT NULL,
   view_type   TEXT NOT NULL DEFAULT 'table',  -- table / kanban / calendar / gantt

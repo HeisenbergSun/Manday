@@ -12,38 +12,56 @@ import * as path from 'path';
 import * as express from 'express';
 import compressionFn from 'compression';
 import * as fs from 'fs';
+import { getPGlite, usePGlite } from './pglite.pool';
 
 async function ensureSchema() {
-  // 云端首次启动：PG 空库时自动执行 schema（+ 可选演示数据），免手工 migrate
-  const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
-    const { rows } = await pool.query(`SELECT to_regclass('public.users') AS t`);
-    if (!rows[0].t) {
-      const schema = fs.readFileSync(path.join(__dirname, '../db/schema.sql'), 'utf8');
-      await pool.query(schema);
-      console.log('[bootstrap] schema.sql 已执行（首次启动初始化）');
-      if (process.env.SEED_DEMO === 'true') {
-        const seed = fs.readFileSync(path.join(__dirname, '../db/seed.sql'), 'utf8');
-        await pool.query(seed);
-        console.log('[bootstrap] seed.sql 演示数据已写入');
+    // 单机/桌面版：PGlite 空库首启自动建表（exec 支持多语句）
+    if (usePGlite()) {
+      const db = await getPGlite();
+      const { rows } = await db.query(`SELECT to_regclass('public.users') AS t`);
+      if (!(rows as any[])[0]?.t) {
+        const schema = fs.readFileSync(path.join(__dirname, '../db/schema.sql'), 'utf8');
+        await db.exec(schema);
+        console.log('[bootstrap] schema.sql 已执行（PGlite 首启初始化）');
+        if (process.env.SEED_DEMO === 'true') {
+          const seed = fs.readFileSync(path.join(__dirname, '../db/seed.sql'), 'utf8');
+          await db.exec(seed);
+          console.log('[bootstrap] seed.sql 演示数据已写入');
+        }
       }
+      return;
+    }
+    // 云端首次启动：PG 空库时自动执行 schema（+ 可选演示数据），免手工 migrate
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      const { rows } = await pool.query(`SELECT to_regclass('public.users') AS t`);
+      if (!rows[0].t) {
+        const schema = fs.readFileSync(path.join(__dirname, '../db/schema.sql'), 'utf8');
+        await pool.query(schema);
+        console.log('[bootstrap] schema.sql 已执行（首次启动初始化）');
+        if (process.env.SEED_DEMO === 'true') {
+          const seed = fs.readFileSync(path.join(__dirname, '../db/seed.sql'), 'utf8');
+          await pool.query(seed);
+          console.log('[bootstrap] seed.sql 演示数据已写入');
+        }
+      }
+    } catch (e) {
+      console.warn('[bootstrap] 初始化 schema 跳过/失败（无 PG 时忽略）:', (e as Error).message);
+    } finally {
+      await pool.end();
     }
   } catch (e) {
-    console.warn('[bootstrap] 初始化 schema 跳过/失败（无 PG 时忽略）:', (e as Error).message);
-  } finally {
-    await pool.end();
+    console.warn('[bootstrap] 初始化 schema 跳过/失败:', (e as Error).message);
   }
 }
 
 /** 幂等小迁移：已有库也能补上后加的表（schema.sql 仅空库首启时执行） */
 async function ensureMinorSchema() {
-  const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  try {
-    await pool.query(`
+  const minorSQL = `
       CREATE TABLE IF NOT EXISTS board_views (
-        id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         board_id    UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
         name        TEXT NOT NULL,
         view_type   TEXT NOT NULL DEFAULT 'table',
@@ -65,7 +83,7 @@ async function ensureMinorSchema() {
         PRIMARY KEY (user_id, board_id)
       );
       CREATE TABLE IF NOT EXISTS board_connects (
-        id                 UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         board_id           UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
         column_id          UUID NOT NULL REFERENCES board_columns(id) ON DELETE CASCADE,
         connected_board_id UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
@@ -74,7 +92,7 @@ async function ensureMinorSchema() {
         UNIQUE(column_id)
       );
       CREATE TABLE IF NOT EXISTS item_attachments (
-        id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         item_id     UUID NOT NULL REFERENCES items(id) ON DELETE CASCADE,
         board_id    UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
         column_id   UUID NOT NULL REFERENCES board_columns(id) ON DELETE CASCADE,
@@ -91,7 +109,7 @@ async function ensureMinorSchema() {
       CREATE INDEX IF NOT EXISTS idx_board_groups_board ON board_groups(board_id, position);
       CREATE INDEX IF NOT EXISTS idx_board_views_board ON board_views(board_id, position);
       CREATE TABLE IF NOT EXISTS board_folders (
-        id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         name       TEXT NOT NULL,
         position   INT DEFAULT 0,
@@ -121,12 +139,26 @@ async function ensureMinorSchema() {
         dashboard_id UUID NOT NULL REFERENCES dashboards(id) ON DELETE CASCADE,
         position     INT DEFAULT 0,
         PRIMARY KEY (folder_id, dashboard_id)
-      );`);
-    console.log('[bootstrap] minor schema OK');
+      );`;
+  try {
+    if (usePGlite()) {
+      const db = await getPGlite();
+      await db.exec(minorSQL);
+      console.log('[bootstrap] minor schema OK (PGlite)');
+      return;
+    }
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      await pool.query(minorSQL);
+      console.log('[bootstrap] minor schema OK');
+    } catch (e) {
+      console.warn('[bootstrap] minor schema 跳过/失败:', (e as Error).message);
+    } finally {
+      await pool.end();
+    }
   } catch (e) {
     console.warn('[bootstrap] minor schema 跳过/失败:', (e as Error).message);
-  } finally {
-    await pool.end();
   }
 }
 

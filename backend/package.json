@@ -2,12 +2,18 @@
   "name": "manday-backend",
   "version": "0.1.0",
   "private": true,
+  "description": "Manday 轻量工作管理平台桌面版",
+  "author": "Manday",
+  "main": "electron-main.js",
   "scripts": {
     "start:dev": "nest start --watch",
     "build": "nest build",
-    "migrate": "psql $DATABASE_URL -f ../db/schema.sql"
+    "migrate": "psql $DATABASE_URL -f ../db/schema.sql",
+    "desktop": "electron .",
+    "desktop:build": "electron-builder --win"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@nestjs/bullmq": "^10.1.0",
     "@nestjs/common": "^10.0.0",
     "@nestjs/config": "^3.2.0",
@@ -34,9 +40,36 @@
     "@nestjs/cli": "^10.3.0",
     "@types/jest": "^30.0.0",
     "@types/pg": "^8.23.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.0"
+  },
+  "build": {
+    "appId": "com.manday.desktop",
+    "productName": "Manday",
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "dist/**/*",
+      "db/**/*",
+      "public/**/*",
+      "electron-main.js",
+      "package.json",
+      "!node_modules/msgpackr-extract/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Manday-Setup-${version}.exe"
+    }
   }
 }

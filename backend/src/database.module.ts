@@ -4,13 +4,20 @@
  */
 import { Global, Module } from '@nestjs/common';
 import { Pool } from 'pg';
+import { PGlitePool, getPGlite, usePGlite } from './pglite.pool';
 
 @Global()
 @Module({
   providers: [
     {
       provide: Pool,
-      useFactory: () => {
+      useFactory: async (): Promise<any> => {
+        // 单机/桌面版：PGlite（本地 WASM PostgreSQL，数据存本地目录）
+        if (usePGlite()) {
+          const db = await getPGlite();
+          return new PGlitePool(db);
+        }
+        // 云端/自托管：真 pg Pool
         const pool = new Pool({
           connectionString: process.env.DATABASE_URL || 'postgres://manday:manday@localhost:5432/manday',
           max: Number(process.env.PG_POOL_MAX || 20),
