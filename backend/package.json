@@ -43,6 +43,7 @@
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "jest": "^30.5.2",
+    "png-to-ico": "^3.0.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.0"
@@ -64,7 +65,10 @@
       "output": "release"
     },
     "win": {
-      "target": ["nsis"]
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
